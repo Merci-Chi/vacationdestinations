@@ -99,12 +99,20 @@ const catalog=Object.freeze({
     "variant": "2-Bedroom Condo"
   },
   "package-orlando-fl-the-club-at-holiday-inn-resort-by-kissimmee-park": {
-    "title": "Holiday Inn Kissimmee",
-    "price": 99,
-    "stay": "4 days · 3 nights · 2 beds · sleeps 4",
+    "title": "Holiday Inn Kissimmee · 1-Bedroom Condo",
+    "price": 79,
+    "stay": "4 days · 3 nights · 1-Bedroom Condo",
     "image": "images/packages/holiday/photo-01.webp",
     "detail": "details/holiday.html",
-    "variant": ""
+    "variant": "1-Bedroom Condo"
+  },
+  "package-orlando-fl-the-club-at-holiday-inn-resort-by-kissimmee-park-2br": {
+    "title": "Holiday Inn Kissimmee · 2-Bedroom Condo",
+    "price": 179,
+    "stay": "4 days · 3 nights · 2-Bedroom Condo",
+    "image": "images/packages/holiday/photo-01.webp",
+    "detail": "details/holiday.html",
+    "variant": "2-Bedroom Condo"
   },
   "pkg-virginia-beach": {
     "title": "Myrtle Beach",
