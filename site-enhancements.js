@@ -128,4 +128,107 @@
     window.scrollTo({top:0, behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
     document.querySelector('.site-brand')?.focus({preventScroll:true});
   });
+
+  /* Westgate Returning Guest: one animated shell alternates between a tab and a
+     non-modal offer. Browsing state is session-only and never used for tracking. */
+  const returningUrl = new URL('details/westgate.html', root);
+  if (location.pathname !== returningUrl.pathname) {
+    const guestSeenKey = 'vd_returning_guest_seen_v1';
+    let seenInMemory = false;
+    const hasSeen = () => {
+      try { return sessionStorage.getItem(guestSeenKey) === '1' || seenInMemory; }
+      catch { return seenInMemory; }
+    };
+    const markSeen = () => {
+      seenInMemory = true;
+      try { sessionStorage.setItem(guestSeenKey, '1'); } catch {}
+    };
+    const guest = document.createElement('aside');
+    guest.className = 'vd-returning-guest';
+    guest.setAttribute('aria-label', 'Westgate returning guest offer');
+    const ticket = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6V7a2 2 0 0 1 2-2Z"/><path d="m9 15 6-6"/><path d="M9 9h.01M15 15h.01" stroke-width="2.8"/></svg>';
+    guest.innerHTML = `<button type="button" class="vd-guest-tab" aria-label="Open returning guest offer" aria-expanded="false" aria-controls="vd-guest-panel">${ticket}<span>Returning<br>guest?</span></button>
+      <section class="vd-guest-panel" id="vd-guest-panel" aria-labelledby="vd-guest-title" aria-hidden="true" inert>
+        <button class="vd-guest-collapse" type="button" aria-label="Collapse returning guest offer">×</button>
+        <div class="vd-guest-heading">${ticket}<h2 id="vd-guest-title">Returning guest?</h2></div>
+        <p class="vd-guest-offer-name">Westgate Returning Guest</p>
+        <div class="vd-guest-price-row"><strong>$59</strong><span>Up to 4 guests</span></div>
+        <p class="vd-guest-description">Special offer for previous Vacation Destinations customers.</p>
+        <a class="vd-guest-link" href="${returningUrl.href}">View offer <span aria-hidden="true">→</span></a>
+      </section>`;
+    document.body.append(guest);
+    const guestTab = guest.querySelector('.vd-guest-tab');
+    const guestPanel = guest.querySelector('.vd-guest-panel');
+    const collapseButton = guest.querySelector('.vd-guest-collapse');
+    let expanded = false, automatic = false, due = false, collapseTimer = 0;
+    function measureGuest() {
+      guest.style.setProperty('--vd-guest-panel-height', Math.ceil(guestPanel.getBoundingClientRect().height + 4) + 'px');
+    }
+    function stopCollapse() {
+      if (collapseTimer) clearTimeout(collapseTimer);
+      collapseTimer = 0;
+    }
+    function scheduleCollapse() {
+      stopCollapse();
+      if (!automatic || !expanded || guest.matches(':hover') || guest.contains(document.activeElement)) return;
+      collapseTimer = setTimeout(() => {
+        if (!guest.matches(':hover') && !guest.contains(document.activeElement)) collapseGuest(false);
+      }, 8000);
+    }
+    function expandGuest(auto = false) {
+      if (expanded) return;
+      markSeen();
+      expanded = true;
+      automatic = auto;
+      measureGuest();
+      guest.classList.add('is-open');
+      guestTab.setAttribute('aria-expanded', 'true');
+      guestTab.setAttribute('aria-hidden', 'true');
+      guestTab.inert = true;
+      guestPanel.removeAttribute('aria-hidden');
+      guestPanel.inert = false;
+      if (!auto) collapseButton.focus({preventScroll:true});
+      scheduleCollapse();
+    }
+    function collapseGuest(restoreFocus = true) {
+      if (!expanded) return;
+      stopCollapse();
+      automatic = false;
+      expanded = false;
+      guestTab.inert = false;
+      guestTab.removeAttribute('aria-hidden');
+      guestTab.setAttribute('aria-expanded', 'false');
+      const shouldFocus = restoreFocus || guestPanel.contains(document.activeElement);
+      guest.classList.remove('is-open');
+      if (shouldFocus) guestTab.focus({preventScroll:true});
+      guestPanel.inert = true;
+      guestPanel.setAttribute('aria-hidden', 'true');
+    }
+    function maybeAutoExpand() {
+      if (!due || hasSeen() || expanded || guest.matches(':hover') || guest.contains(document.activeElement)) return;
+      // On narrow screens the existing cookie notice takes priority.
+      if (innerWidth <= 600 && !popup.hidden) return;
+      expandGuest(true);
+    }
+    guestTab.addEventListener('click', () => expandGuest(false));
+    collapseButton.addEventListener('click', () => collapseGuest());
+    guest.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && expanded) { e.stopPropagation(); collapseGuest(); }
+    });
+    guest.addEventListener('pointerenter', stopCollapse);
+    guest.addEventListener('pointerleave', () => { scheduleCollapse(); maybeAutoExpand(); });
+    guest.addEventListener('focusin', stopCollapse);
+    guest.addEventListener('focusout', () => setTimeout(() => { scheduleCollapse(); maybeAutoExpand(); }, 0));
+    window.addEventListener('resize', () => { measureGuest(); maybeAutoExpand(); });
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(measureGuest).observe(guestPanel);
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(maybeAutoExpand).observe(popup, {attributes:true, attributeFilter:['hidden']});
+    }
+    measureGuest();
+    // Keep the tab available everywhere, but don't automatically interrupt
+    // checkout or policy reading. Don't repeat automatic popups during a visit.
+    if (!hasSeen() && document.body.matches('.vd-home, .vd-destinations, .detail-page')) {
+      setTimeout(() => { due = true; maybeAutoExpand(); }, 5000);
+    }
+  }
 })();
