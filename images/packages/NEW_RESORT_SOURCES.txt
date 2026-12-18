@@ -1,0 +1,13 @@
+Resort images from the client-provided official property pages (retrieved December 9, 2026). Package offers/pricing are supplied by the client, not copied from the resorts' own promotions.
+
+westgate-town-center.webp
+https://www.westgateresorts.com/hotels/florida/orlando/westgate-town-center-resort/specials/
+https://dlq00ggnjruqn.cloudfront.net/prometheus/getImage?id=380435&width=1200
+
+westgate-cocoa-beach.webp
+https://www.westgateresorts.com/hotels/florida/cocoa-beach/westgate-cocoa-beach-resort/
+https://dlq00ggnjruqn.cloudfront.net/prometheus/getImage?id=556425&width=640&height=390
+
+villa-del-palmar-cancun.webp
+https://www.villapalmarcancun.com/special-offers-and-packages/cyber-week
+https://a.storyblok.com/f/285826016720786/2088x1556/26c6bacadf/villa-del-palmar-cancun-beachfront-property-sunrise.jpg/m/1200x/filters:format(webp)
