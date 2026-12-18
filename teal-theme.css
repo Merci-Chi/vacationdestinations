@@ -1,0 +1,619 @@
+/* Vacation Destinations: approved D — floating feature bar.
+   Shared flat tropical teal palette; package content and booking logic stay unchanged. */
+:root {
+  --vd-teal:#006058;
+  --vd-teal-dark:#004a44;
+  --vd-ink:#073844;
+  --vd-gold:#ffc83d;
+  --vd-paper:#fffdf8;
+  --vd-cream:#fff9ed;
+  --vd-line:#e4d9c5;
+}
+body.vd-home::before { display:none!important; }
+body.vd-home {background:#fbf9f4!important;}
+body.vd-home .destinations {padding-top:0!important;}
+/* The logo is shown only in the header; the hero uses the approved transparent artwork. */
+body.vd-home .vd-hero {
+  position:relative; isolation:isolate; overflow:hidden;
+  display:flex; align-items:center;
+  min-height:clamp(205px,22vw,340px);
+  padding:clamp(20px,2.8vw,42px) clamp(12px,3vw,48px) 28px!important;
+  margin:0 -1px; background:transparent!important;
+}
+
+.vd-hero-copy { width:70%; max-width:920px; min-width:0; }
+.vd-hero-copy h1 { margin:0; line-height:1; font-size:inherit; }
+.vd-hero-copy h1 img {display:block;width:min(100%,760px);height:auto;object-fit:contain;}
+body.vd-home .vd-hero-copy p {margin:9px 0 0!important;transform:none!important;text-align:left!important;color:#365d68;font-weight:600;font-size:clamp(13px,1.3vw,19px);line-height:1.55;max-width:95%;}
+/* Floating, horizontal four-feature banner. */
+body.vd-home .intro-features.vd-feature-bar {
+  position:relative; z-index:2; display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr)); align-items:center!important;
+  width:100%!important; max-width:none!important; gap:0!important;
+  margin:0 0 clamp(20px,2.6vw,38px)!important;
+  padding:15px 12px; transform:none!important;
+  background:var(--vd-cream); border:1.5px solid var(--vd-gold);
+  border-radius:18px; box-shadow:0 5px 12px #183e3e14;
+}
+body .vd-feature-bar .feature-item {
+  display:flex!important;flex-direction:row!important;justify-content:center;
+  align-items:center;gap:12px!important;padding:5px 12px;min-width:0!important;text-align:left!important;
+}
+body .vd-feature-bar .feature-item+.feature-item {border-left:1px solid var(--vd-line);}
+body .vd-feature-bar .feature-item:nth-child(n) .fi,
+body .vd-feature-bar .feature-item:nth-child(n):hover .fi {
+  display:flex!important;align-items:center;justify-content:center;
+  width:48px!important;height:48px!important;flex:0 0 48px;
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;transform:none!important;margin:0!important;
+}
+body .vd-feature-bar .feature-item .fi::after {content:none!important;display:none!important;}
+body .vd-feature-bar .fi svg {width:44px!important;height:44px!important;filter:none!important;}
+body .vd-feature-bar .feature-label {color:var(--vd-ink)!important;font-size:clamp(12px,1.2vw,16px)!important;line-height:1.2!important;font-weight:800!important;text-shadow:none!important;}
+/* Header: clean flat CTA, gold active navigation line. */
+body .reference-header {box-shadow:0 2px 10px #07384413!important;border-bottom:1px solid #e6e1d6!important;}
+body .main-nav a::after {background:var(--vd-gold)!important;}
+body .main-nav .nav-active {border-bottom-color:var(--vd-gold)!important;}
+body .reference-header .site-brand {gap:0;}
+@media(min-width:1001px) {
+  body .reference-header {height:91px!important;padding-top:8px!important;padding-bottom:8px!important;}
+  body .reference-header .site-brand .header-logo,
+  body .reference-header .site-brand .header-wordmark {max-height:70px!important;}
+  body .reference-header>.primary-action {min-height:48px!important;}
+}
+/* Primary actions and checkout. */
+body .primary-action,body .reference-footer .contact-btn,body .detail-cta,
+body .btn,body .btn.primary,body .btn.dark,body .nav-cta,
+body .checkout-page .checkout-btn,body .checkout-modal .checkout-btn {
+  background:var(--vd-teal)!important;color:#fff!important;
+  border:1px solid var(--vd-teal)!important;border-radius:10px!important;
+  box-shadow:none!important;text-shadow:none!important;transform:none!important;filter:none!important;
+  text-decoration:none!important;font-weight:800!important;
+}
+body .primary-action::after,body .reference-footer .contact-btn::after,
+body .detail-cta::after,body .btn::after,
+body .checkout-page .checkout-btn::after,body .checkout-modal .checkout-btn::after {content:none!important;display:none!important;}
+body .primary-action:hover,body .reference-footer .contact-btn:hover,
+body .detail-cta:hover,body .btn:hover,body .btn.dark:hover,body .nav-cta:hover,
+body .checkout-page .checkout-btn:hover,body .checkout-modal .checkout-btn:hover {
+  background:var(--vd-teal-dark)!important;border-color:var(--vd-teal-dark)!important;box-shadow:none!important;transform:none!important;filter:none!important;
+}
+body .primary-action:active,body .reference-footer .contact-btn:active,body .detail-cta:active,
+body .btn:active,body .checkout-page .checkout-btn:active,body .checkout-modal .checkout-btn:active {transform:none!important;box-shadow:none!important;}
+body .checkout-modal .checkout-btn:disabled,body .checkout-page .checkout-btn:disabled {opacity:.6;cursor:wait;}
+/* Destination cards: straight photo edge and light, coherent card face. */
+body .reference-grid>.reference-card.reference-card {
+  display:flex!important;flex-direction:column!important;height:auto!important;
+  min-height:0!important;max-height:none!important;
+  background:var(--vd-paper)!important;border:1px solid var(--vd-line)!important;
+  border-radius:16px!important;box-shadow:0 4px 12px #07384412!important;
+  overflow:hidden!important;transform:none!important;
+}
+body .reference-grid>.reference-card.reference-card .tile-photo {
+  position:relative!important;inset:auto!important;width:100%!important;
+  height:auto!important;aspect-ratio:1.85/1;overflow:hidden!important;flex:none;z-index:0!important;
+}
+body .reference-grid>.reference-card.reference-card .tile-photo img {
+  display:block;width:100%!important;height:100%!important;object-fit:cover!important;
+}
+body .reference-grid>.reference-card.reference-card .tile-body {
+  position:relative!important;inset:auto!important;min-height:118px!important;
+  height:auto!important;flex:1;display:flex!important;flex-direction:column;
+  justify-content:space-between;gap:9px;padding:15px 16px!important;
+  border-radius:0!important;background:var(--vd-paper)!important;color:var(--vd-ink)!important;
+}
+body .reference-grid>.reference-card.reference-card .tile-copy {width:100%!important;max-width:none!important;}
+body .reference-grid>.reference-card.reference-card h3 {color:var(--vd-ink)!important;font-size:clamp(25px,2.7vw,36px)!important;line-height:1.12!important;text-shadow:none!important;overflow-wrap:anywhere;}
+body .reference-grid>.reference-card.reference-card .tile-subhead {
+  color:#365e67!important;font-size:11px!important;letter-spacing:.025em!important;text-transform:none!important;max-height:none!important;overflow:visible!important;
+}
+body .reference-grid>.reference-card.reference-card .tile-lower {display:flex!important;justify-content:space-between;align-items:center!important;gap:8px!important;min-height:0!important;}
+body .reference-grid>.reference-card.reference-card .tile-info,
+body .reference-grid>.reference-card.reference-card .tile-info b {color:#315b65!important;font-size:11px!important;}
+body .reference-grid>.reference-card.reference-card .tile-button {
+  background:var(--vd-paper)!important;color:var(--vd-teal-dark)!important;
+  border:1.5px solid var(--vd-teal)!important;border-radius:10px!important;
+  box-shadow:none!important;text-shadow:none!important;transform:none!important;filter:none!important;
+  min-height:36px!important;height:auto!important;padding:8px 10px!important;
+  width:auto!important;min-width:118px!important;flex:0 0 auto!important;
+}
+body .reference-grid>.reference-card.reference-card .tile-button::after {content:none!important;display:none!important;}
+body .reference-grid>.reference-card.reference-card .tile-button:hover {background:#e8f5f2!important;color:var(--vd-teal-dark)!important;box-shadow:none!important;transform:none!important;}
+/* Cream price panels, golden outline, teal figures. */
+body .reference-grid>.reference-card.reference-card .tile-price,
+body .reference-grid>.reference-card.reference-card .tile-price:hover {
+  background:var(--vd-cream)!important;color:var(--vd-teal-dark)!important;
+  border:1.5px solid var(--vd-gold)!important;border-radius:12px!important;
+  box-shadow:0 5px 12px rgba(7,56,68,.18),0 1px 3px rgba(7,56,68,.07)!important;transform:none!important;
+  min-height:66px!important;padding:9px 10px!important;width:116px!important;min-width:116px!important;max-width:116px!important;
+}
+body .reference-grid>.reference-card.reference-card .tile-price::after {content:none!important;display:none!important;}
+body .reference-grid>.reference-card.reference-card .tile-price strong {color:var(--vd-teal-dark)!important;font-size:27px!important;}
+body .reference-grid>.reference-card.reference-card .tile-price span {color:var(--vd-ink)!important;font-size:9px!important;}
+body .reference-grid>.reference-card.reference-card .tile-location {max-width:calc(100% - 154px)!important;line-height:1.25!important;}
+body .reference-grid>.reference-card.reference-card.summer-bay-card .tile-price {width:158px!important;min-width:158px!important;max-width:158px!important;min-height:100px!important;}
+body .reference-grid>.reference-card.reference-card.summer-bay-card .tile-location {max-width:calc(100% - 188px)!important;}
+body .reference-grid>.reference-card.reference-card.summer-bay-card .summer-price-line strong {font-size:24px!important;}
+/* Same visual language on detail and booking pages. */
+body.detail-page .detail-price,
+body.detail-page .detail-hero .detail-price[class] {
+  background:var(--vd-cream)!important;color:var(--vd-teal-dark)!important;
+  border:1.5px solid var(--vd-gold)!important;border-radius:13px!important;
+  box-shadow:none!important;text-shadow:none!important;
+}
+body.detail-page .detail-price::after {content:none!important;display:none!important;}
+body.detail-page .package-fact-price {background:var(--vd-cream)!important;border:1px solid var(--vd-gold)!important;box-shadow:none!important;}
+body.detail-page .package-fact-price>strong {color:var(--vd-teal-dark)!important;}
+body .checkout-page .quietbtn,body .checkout-modal .quietbtn,body .checkout-page .add-traveler {
+  background:var(--vd-paper)!important;color:var(--vd-teal-dark)!important;border:1px solid var(--vd-teal)!important;border-radius:9px!important;box-shadow:none!important;
+}
+body .checkout-page .quietbtn:hover,body .checkout-modal .quietbtn:hover,body .checkout-page .add-traveler:hover {background:#e8f5f2!important;}
+body .checkout-page .step.active .number,body .checkout-page .panelhead .symbol {
+  background:var(--vd-teal)!important;color:#fff!important;border-color:var(--vd-teal)!important;box-shadow:none!important;
+}
+body .checkout-page .panelhead .symbol::after {display:none!important;content:none!important;}
+body .checkout-page .step .number {box-shadow:none!important;}
+body .checkout-page .steps,body .checkout-page .panel,body .checkout-page .summarycard,body .checkout-page .support {
+  background:var(--vd-paper)!important;box-shadow:0 3px 12px #07384410!important;border:1px solid var(--vd-line)!important;
+}
+body .checkout-page .formgrid input,body .checkout-page .formgrid select,body .checkout-page .formgrid textarea {box-shadow:none!important;}
+body .checkout-page .terms input,body .checkout-modal .modal-terms input,body .checkout-page .checkbox-field input[type=checkbox] {accent-color:var(--vd-teal)!important;}
+body .checkout-page .payment-notice {border-left-color:var(--vd-teal)!important;background:#e8f5f2!important;}
+body .guest-review-controls button,body .summer-lightbox button {background:var(--vd-teal)!important;color:#fff!important;border:1px solid var(--vd-teal)!important;box-shadow:none!important;transform:none!important;}
+body .guest-review-controls button:hover,body .summer-lightbox button:hover {background:var(--vd-teal-dark)!important;}
+body .guest-review,body .guest-review:nth-child(3n+2),body .guest-review:hover {background:var(--vd-paper)!important;box-shadow:0 4px 14px #07384412!important;transform:none!important;border:1px solid var(--vd-line)!important;}
+body .guest-review::after {display:none!important;content:none!important;}
+body .cta-panel {background:#eaf5f0!important;}
+body :is(.primary-action,.contact-btn,.detail-cta,.btn,.tile-button,.checkout-btn,.quietbtn,.add-traveler):focus-visible {outline:3px solid var(--vd-gold)!important;outline-offset:3px!important;}
+@media(max-width:900px) {
+  body.vd-home .vd-hero {min-height:180px;padding-block:18px 22px!important;}
+  .vd-hero-copy {width:76%;}
+  
+  body .vd-feature-bar .feature-item{gap:7px!important;padding-inline:6px;}
+  body .vd-feature-bar .feature-item:nth-child(n) .fi{width:37px!important;height:37px!important;flex-basis:37px;}
+  body .vd-feature-bar .fi svg{width:36px!important;height:36px!important;}
+}
+@media(max-width:600px) {
+  body.vd-home .vd-hero {min-height:145px;padding:17px 2px 16px!important;}
+  .vd-hero-copy {width:80%;}
+  
+  body.vd-home .vd-hero-copy p {font-size:12px!important;max-width:92%;}
+  body.vd-home .intro-features.vd-feature-bar {grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 6px;margin-bottom:18px!important;}
+  body .vd-feature-bar .feature-item {justify-content:flex-start;padding:8px 7px;gap:7px!important;}
+  body .vd-feature-bar .feature-item:nth-child(3) {border-left:0;}
+  body .vd-feature-bar .feature-item:nth-child(n+3) {border-top:1px solid var(--vd-line);}
+  body .vd-feature-bar .feature-label {font-size:11px!important;}
+  body .reference-grid>.reference-card.reference-card .tile-photo {aspect-ratio:1.75/1;}
+  body .reference-grid>.reference-card.reference-card h3 {font-size:29px!important;}
+}
+
+
+/* Actual hero image element: avoids Safari's stale pseudo-element and mask rendering. */
+body.vd-home .vd-hero {
+  min-height:clamp(275px,28vw,390px);
+  border-radius:0 0 16px 16px;
+  margin-bottom:12px;
+  background:#fbf9f4!important;
+}
+body.vd-home .vd-hero::before {content:none!important;display:none!important;}
+body.vd-home .vd-hero-background {
+  position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none;
+}
+body.vd-home .vd-hero-background img {
+  display:block; width:100%; height:100%; object-fit:cover; object-position:center 48%; filter:brightness(1.12) saturate(1.23) contrast(1.04);
+}
+body.vd-home .vd-hero-background::after {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(90deg,rgba(0,91,98,.48) 0%,rgba(0,91,98,.39) 27%,rgba(0,91,98,.29) 46%,rgba(0,91,98,.15) 61%,rgba(0,91,98,.04) 83%,rgba(0,91,98,0) 100%);
+}
+body.vd-home .vd-hero-copy {position:relative; z-index:2;}
+@media(max-width:900px) {
+  body.vd-home .vd-hero {min-height:240px;}
+}
+@media(max-width:600px) {
+  body.vd-home .vd-hero {min-height:205px;}
+  body.vd-home .vd-hero-background img {object-position:62% center;}
+  body.vd-home .vd-hero-background::after {
+    background:linear-gradient(90deg,rgba(0,91,98,.52) 0%,rgba(0,91,98,.43) 39%,rgba(0,91,98,.26) 69%,rgba(0,91,98,.10) 100%);
+  }
+}
+
+/* Keep the original transparent illustrated palms above the resort photograph. */
+body.vd-home .vd-hero-palm {
+  position:absolute; inset:0 0 0 auto; z-index:1;
+  width:42%; height:100%; object-fit:cover; object-position:right center;
+  pointer-events:none;
+}
+@media(max-width:900px) {
+  body.vd-home .vd-hero-palm {width:38%;}
+}
+@media(max-width:600px) {
+  body.vd-home .vd-hero-palm {width:32%; opacity:.85;}
+}
+
+/* E — Deep Tropical: emerald, cream and gold. */
+body.vd-home .vd-hero {background:#004a44!important;}
+.vd-headline-filter {position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;}
+body.vd-home .vd-hero-copy h1 img {
+  /* Transform the navy lettering to white while retaining the gold underline. */
+  filter:url(#vd-headline-white) drop-shadow(0 2px 3px #002f2cb8) drop-shadow(0 0 1px #002f2c80);
+}
+body.vd-home .vd-hero-copy p {color:#fffdf8!important;text-shadow:0 1px 4px #003b39,0 1px 1px #003b39;}
+body.vd-home .intro-features.vd-feature-bar {background:#fff9ed!important;border-color:var(--vd-teal)!important;}
+body .vd-feature-bar .feature-item+.feature-item {border-left-color:#c8d6d0;}
+body .vd-feature-bar .feature-label {color:#073844!important;}
+body .cta-panel {background:#e8f3ee!important;}
+
+/* Each card has an individually drawn wave anchored to the photo, not the moving image. */
+body .reference-grid>.reference-card.reference-card .tile-photo {position:relative!important;overflow:hidden!important;}
+body .reference-grid>.reference-card.reference-card .tile-photo .tile-wave {
+  display:block!important;position:absolute;left:0;right:0;bottom:-1px;
+  width:100%;height:clamp(28px,3.6vw,48px);
+  z-index:2;pointer-events:none;transform:none!important;transition:none!important;
+}
+body .reference-grid>.reference-card.reference-card .tile-wave path {fill:var(--vd-paper);stroke:none;}
+/* Disable the old rotated pseudo-element; it caused inconsistent curved edges. */
+body .reference-grid>.reference-card.reference-card .tile-body::before {
+  content:none!important;display:none!important;transform:none!important;
+}
+body .reference-grid>.reference-card.reference-card .tile-body {
+  border-radius:0!important;position:relative!important;background:var(--vd-paper)!important;
+}
+body .reference-grid>.reference-card.reference-card .tile-photo>img {
+  transform:scale(1)!important;transition:transform .45s ease!important;
+}
+@media (hover:hover) and (pointer:fine) {
+  body .reference-grid>.reference-card.reference-card:hover .tile-photo>img {transform:scale(1.06)!important;}
+}
+@media (prefers-reduced-motion:reduce) {
+  body .reference-grid>.reference-card.reference-card .tile-photo>img {transition:none!important;transform:none!important;}
+  body .reference-grid>.reference-card.reference-card:hover .tile-photo>img {transform:none!important;}
+}
+
+/* Open-source Lucide feature icons: https://lucide.dev/license */
+body .vd-feature-bar .feature-item:nth-child(n) .fi {color:#b37a04!important;}
+body .vd-feature-bar .fi svg {stroke:currentColor!important;stroke-width:1.8!important;}
+/* Mobile menu is progressively enhanced; links stay available when JS is disabled. */
+.vd-menu-toggle {display:none;}
+@media(max-width:760px) {
+  body .reference-header.vd-menu-ready {
+    display:grid!important;grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;justify-content:space-between;gap:8px 12px!important;
+    height:auto!important;min-height:0!important;padding:9px 16px!important;
+    position:sticky!important;top:0;z-index:100;overflow:visible!important;
+  }
+  body .reference-header.vd-menu-ready .site-brand {
+    grid-column:1;grid-row:1;width:min(205px,100%)!important;
+    min-width:0;max-width:100%;height:auto!important;justify-self:start;
+  }
+  body .reference-header.vd-menu-ready .site-brand .header-logo {width:40%!important;max-height:54px!important;}
+  body .reference-header.vd-menu-ready .site-brand .header-wordmark {width:60%!important;max-height:54px!important;}
+  body .reference-header.vd-menu-ready .vd-menu-toggle {
+    grid-column:2;grid-row:1;display:inline-flex;align-items:center;justify-content:center;
+    gap:7px;min-height:44px;min-width:44px;padding:9px 12px;white-space:nowrap;
+    border:1px solid #d8e2de;border-radius:9px;background:var(--vd-paper);
+    color:var(--vd-ink);font:800 13px/1 'Nunito Sans',sans-serif;cursor:pointer;
+  }
+  .vd-menu-lines{display:flex;flex-direction:column;gap:4px;width:18px;flex:none;}
+  .vd-menu-lines i{display:block;width:100%;height:2px;border-radius:2px;background:currentColor;}
+  .vd-menu-toggle[aria-expanded="true"] .vd-menu-lines i:nth-child(1){transform:translateY(6px) rotate(45deg);}
+  .vd-menu-toggle[aria-expanded="true"] .vd-menu-lines i:nth-child(2){opacity:0;}
+  .vd-menu-toggle[aria-expanded="true"] .vd-menu-lines i:nth-child(3){transform:translateY(-6px) rotate(-45deg);}
+  .vd-menu-toggle:focus-visible{outline:3px solid var(--vd-gold);outline-offset:3px;}
+  body .reference-header.vd-menu-ready:not(.vd-menu-open)>.main-nav,
+  body .reference-header.vd-menu-ready:not(.vd-menu-open)>.primary-action{display:none!important;}
+  body .reference-header.vd-menu-ready.vd-menu-open>.main-nav{
+    display:flex!important;grid-column:1/-1;grid-row:2;flex-direction:column;
+    align-items:stretch;justify-content:flex-start;gap:0!important;width:100%!important;margin:0!important;
+    border-top:1px solid #e1e7e3;padding-top:4px;
+  }
+  body .reference-header.vd-menu-ready.vd-menu-open>.main-nav a{
+    display:flex;align-items:center;min-height:44px;padding:10px 9px!important;
+    font-size:15px!important;line-height:1.4;text-align:left;border-bottom:1px solid #e6eae7;
+  }
+  body .reference-header.vd-menu-ready.vd-menu-open>.main-nav a::after{display:none;}
+  body .reference-header.vd-menu-ready.vd-menu-open>.main-nav .nav-active{color:var(--vd-teal)!important;}
+  body .reference-header.vd-menu-ready.vd-menu-open>.primary-action{
+    grid-column:1/-1;grid-row:3;display:flex!important;width:100%;margin:0!important;min-height:46px!important;
+    padding:11px 16px!important;font-size:15px!important;
+  }
+  body .destinations,body .guest-reviews,body .detail-container,body .policy-page,body .checkout-page{max-width:100%;min-width:0;}
+  body .destinations,body .guest-reviews,body .detail-container,body .policy-page{scroll-margin-top:85px;}
+  body .policy-page .policy-document,body .policy-page .policy-subsection,
+  body.summer-bay-page .summer-section{scroll-margin-top:85px;}
+  body .reference-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px!important;}
+  body .reference-grid>.reference-card.reference-card .tile-body{padding:13px!important;}
+  body .reference-grid>.reference-card.reference-card .tile-button{min-height:44px!important;font-size:13px!important;}
+  body .reference-grid>.reference-card.reference-card .tile-info{min-width:0;overflow-wrap:anywhere;}
+  body .checkout-page .columns,body .checkout-page .columns>*{min-width:0;max-width:100%;}
+  body .checkout-page .sidebar,body .checkout-page .summarycard{position:static!important;top:auto!important;}
+  body .checkout-page .reviewrow strong,body .checkout-page .summarycard,body .checkout-modal .reviewrow strong{overflow-wrap:anywhere;}
+  body .checkout-page .formgrid input,body .checkout-page .formgrid select,body .checkout-page .formgrid textarea{font-size:16px!important;min-height:44px!important;max-width:100%;}
+  body .checkout-page .formgrid input:focus,body .checkout-page .formgrid select:focus,body .checkout-page .formgrid textarea:focus{outline:2px solid var(--vd-teal)!important;outline-offset:2px;}
+  body .checkout-page .add-traveler,body .checkout-page .checkout-btn,body .checkout-modal .checkout-btn,body .checkout-modal .quietbtn{min-height:44px!important;}
+  body .checkout-modal .modal-close{width:44px;height:44px;}
+  body .checkout-modal{max-height:calc(100% - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;}
+}
+@media(max-width:600px) {
+  body.vd-home .destinations{padding-inline:12px!important;}
+  body.vd-home .vd-hero{min-height:235px!important;margin-inline:0;padding:22px 11px!important;border-radius:0 0 12px 12px;}
+  body.vd-home .vd-hero-copy{width:93%;max-width:100%;}
+  body.vd-home .vd-hero-copy h1 img{width:100%;max-width:100%;}
+  body.vd-home .vd-hero-copy p{font-size:13.5px!important;line-height:1.55;max-width:90%;}
+  body.vd-home .vd-hero-palm{width:28%;opacity:.8;}
+  body.vd-home .intro-features.vd-feature-bar{grid-template-columns:repeat(2,minmax(0,1fr));padding:6px!important;}
+  body .vd-feature-bar .feature-item{padding:12px 7px!important;gap:7px!important;}
+  body .vd-feature-bar .feature-item:nth-child(n) .fi{width:34px!important;height:34px!important;flex-basis:34px;}
+  body .vd-feature-bar .fi svg{width:31px!important;height:31px!important;}
+  body .vd-feature-bar .feature-label{font-size:12px!important;line-height:1.25!important;overflow-wrap:anywhere;}
+  body .reference-grid{grid-template-columns:minmax(0,1fr)!important;gap:14px!important;}
+  body .reference-grid>.reference-card.reference-card .tile-photo{aspect-ratio:1.65/1;}
+  body .reference-grid>.reference-card.reference-card .tile-body{padding:14px 15px!important;}
+  body .reference-grid>.reference-card.reference-card h3{font-size:clamp(25px,7.2vw,34px)!important;}
+  body .reference-grid>.reference-card.reference-card .tile-subhead{font-size:12px!important;line-height:1.4!important;overflow-wrap:anywhere;}
+  body .reference-grid>.reference-card.reference-card .tile-info b{font-size:12px!important;line-height:1.4;}
+  body .reference-grid>.reference-card.reference-card .tile-price{top:11px!important;right:11px!important;width:112px!important;min-width:112px!important;max-width:112px!important;}
+  body .reference-grid>.reference-card.reference-card.summer-bay-card .tile-price{width:146px!important;min-width:146px!important;max-width:146px!important;}
+  body .reference-grid>.reference-card.reference-card .tile-location{left:12px;top:14px;max-width:calc(100% - 145px)!important;font-size:10px!important;}
+  body .reference-grid>.reference-card.reference-card.summer-bay-card .tile-location{max-width:calc(100% - 174px)!important;}
+  body .guest-reviews{padding:34px 14px!important;}
+  body .guest-reviews-grid>.guest-review{flex-basis:88%;padding:21px 17px;}
+  body .guest-review-controls button{min-width:44px;min-height:44px;}
+  body .cta-panel{margin-inline:12px;padding:24px 14px 36px;}
+  body .cta-panel .primary-action{min-height:44px;max-width:100%;}
+  body .reference-footer{padding-inline:18px!important;}
+  body .reference-footer .footer-layout{grid-template-columns:1fr 1fr;gap:24px 18px;}
+  body .reference-footer .footer-brand,body .reference-footer .footer-layout>div:nth-child(2){grid-column:1/-1;}
+  body .reference-footer .footer-two-col{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;}
+  body .reference-footer .footer-layout>*{min-width:0;overflow-wrap:anywhere;}
+  body .reference-footer a{display:inline-flex;align-items:center;min-height:35px;line-height:1.35;}
+  body.detail-page .detail-container{padding:18px 12px 40px!important;}
+  body.detail-page .detail-hero{grid-template-columns:minmax(0,1fr);min-height:0;border-radius:15px;}
+  body.detail-page .detail-hero-photo{min-height:0;aspect-ratio:1.6/1;}
+  body.detail-page .detail-hero-copy{padding:22px 17px!important;}
+  body.detail-page .detail-hero h1{font-size:clamp(30px,8vw,40px);overflow-wrap:anywhere;}
+  body.detail-page .detail-hero .detail-price{font-size:clamp(38px,10vw,58px)!important;max-width:100%;overflow-wrap:anywhere;}
+  body.detail-page .detail-cta{display:flex;width:100%;margin-right:0;min-height:46px;white-space:normal;}
+  body.detail-page .detail-panels,body.detail-page .package-description-grid,body.detail-page .package-stay-summary,body.detail-page .summer-options{grid-template-columns:minmax(0,1fr)!important;}
+  body.detail-page .detail-panel,body.detail-page .package-info-card,body.detail-page .summer-option{min-width:0;padding:18px 15px!important;overflow-wrap:anywhere;}
+  body.detail-page .package-fact{min-width:0;overflow-wrap:anywhere;}
+  body.detail-page .package-fact-price>strong{font-size:clamp(34px,10vw,52px);}
+  body.detail-page .summer-gallery-all.category-stacks-enabled{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 8px;}
+  body.detail-page .category-stack-label strong{font-size:16px;overflow-wrap:anywhere;}
+  body .summer-lightbox{width:calc(100% - 16px);padding:10px;max-height:calc(100dvh - 16px);overflow:auto;}
+  body .summer-lightbox button:not(.summer-lightbox-thumbnail){min-height:44px;min-width:44px;padding-inline:10px;}
+  body .summer-lightbox-bar,body .summer-lightbox-bottom{gap:8px;}
+  body .policy-page{padding:25px 12px 45px;}
+  body .policy-page .policy-document,body .policy-page .policy-toc,body .policy-page .policy-notice{padding:16px 13px;min-width:0;}
+  body .policy-page p,body .policy-page li{font-size:15px;}
+  body .policy-page .policy-table-wrap,body .package-source-details{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;}
+  body .checkout-page{padding-inline:12px!important;}
+  body .checkout-page .steps{gap:4px!important;padding:10px 6px!important;}
+  body .checkout-page .step{flex:1;min-width:0;flex-direction:column;text-align:center;gap:4px!important;}
+  body .checkout-page .step b{font-size:11px!important;line-height:1.25;overflow-wrap:anywhere;}
+  body .checkout-page .steps .line{min-width:0;flex:0 1 12px;margin:0!important;}
+  body .checkout-page .panel{padding:17px 14px!important;min-width:0;}
+  body .checkout-page .reviewrow{flex-wrap:wrap;gap:6px;padding:10px 12px;}
+  body .checkout-page .reviewrow strong{text-align:left;}
+  body .checkout-page .package-overview{grid-template-columns:minmax(82px,30%) minmax(0,1fr)!important;}
+  body .checkout-page .package-overview>*{min-width:0;overflow-wrap:anywhere;}
+  body .checkout-page .summarycard{max-width:100%;}
+  body .checkout-page .traveler-card{min-width:0;padding-inline:12px;}
+  body .checkout-page .traveler-card .remove-traveler{min-width:44px;min-height:44px;}
+  body .checkout-modal{width:calc(100% - 20px);border-radius:12px;}
+  body .checkout-modal .modal-head h2{font-size:27px!important;padding-right:38px;}
+  body .header{display:flex;flex-wrap:wrap;gap:12px;padding:12px;}
+  body .header .brand{width:180px;max-width:100%;}
+  body .header nav{display:flex;flex-wrap:wrap;gap:12px;width:100%;}
+  body .header nav a{padding:10px 0;}
+  body .shell{width:100%;padding:16px;overflow-wrap:anywhere;}
+}
+@media(max-width:360px) {
+  body .reference-header.vd-menu-ready{padding-inline:10px!important;}
+  body .reference-header.vd-menu-ready .site-brand{width:175px!important;}
+  body .vd-feature-bar .feature-label{font-size:11px!important;}
+  body .reference-grid>.reference-card.reference-card .tile-lower{flex-wrap:wrap;}
+  body .reference-grid>.reference-card.reference-card .tile-info{max-width:100%!important;}
+  body .reference-grid>.reference-card.reference-card .tile-button{width:100%!important;}
+  body .reference-footer .footer-layout{grid-template-columns:1fr;}
+  body .reference-footer .footer-two-col{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(prefers-reduced-motion:reduce){.vd-menu-lines i{transition:none!important;}}
+
+/* Subtle paper accents: a single lightweight texture, rotated and cropped on select cards. */
+:root{--vd-parchment:#eee2c9;}
+body .reference-grid>.reference-card.reference-card:nth-child(odd) .tile-body {
+  position:relative;isolation:isolate;overflow:hidden;
+  background:var(--vd-parchment)!important;
+  --paper-angle:-12deg;--paper-x:20%;--paper-y:65%;
+}
+body .reference-grid>.reference-card.reference-card:nth-child(odd) .tile-body::before {
+  content:""!important;display:block!important;position:absolute!important;
+  inset:auto!important;top:50%!important;left:50%!important;
+  width:max(155%,650px);height:auto;aspect-ratio:1/1;
+  background:url("images/crumpled-paper.webp") var(--paper-x) var(--paper-y)/100% auto no-repeat!important;
+  border:0!important;border-radius:0!important;
+  transform:translate(-50%,-50%) rotate(var(--paper-angle))!important;
+  z-index:-1!important;opacity:.72;filter:brightness(1.22) saturate(.70);pointer-events:none;transition:none!important;
+}
+/* Six stable orientations and crops, not randomized or changed on hover. */
+body .reference-grid>.reference-card.reference-card.ref-1 .tile-body {--paper-angle:-12deg;--paper-x:15%;--paper-y:20%;}
+body .reference-grid>.reference-card.reference-card.ref-3 .tile-body {--paper-angle:24deg;--paper-x:80%;--paper-y:35%;}
+body .reference-grid>.reference-card.reference-card.ref-5 .tile-body {--paper-angle:90deg;--paper-x:30%;--paper-y:80%;}
+body .reference-grid>.reference-card.reference-card.ref-7 .tile-body {--paper-angle:180deg;--paper-x:75%;--paper-y:70%;}
+body .reference-grid>.reference-card.reference-card.ref-9 .tile-body {--paper-angle:-32deg;--paper-x:5%;--paper-y:90%;}
+body .reference-grid>.reference-card.reference-card.ref-11 .tile-body {--paper-angle:135deg;--paper-x:95%;--paper-y:5%;}
+body .reference-grid>.reference-card.reference-card.ref-13 .tile-body {--paper-angle:52deg;--paper-x:60%;--paper-y:15%;}
+
+/* Slightly lightened crumpled paper alternates with the warmer version; neither texture moves on hover. */
+:root{--vd-white-paper:#f2ead9;}
+body .reference-grid>.reference-card.reference-card:nth-child(even) .tile-body {
+  position:relative;isolation:isolate;overflow:hidden;
+  background:var(--vd-white-paper)!important;
+  --paper-angle:18deg;--paper-x:68%;--paper-y:32%;
+}
+body .reference-grid>.reference-card.reference-card:nth-child(even) .tile-body::before {
+  content:""!important;display:block!important;position:absolute!important;
+  inset:auto!important;top:50%!important;left:50%!important;
+  width:max(155%,650px);height:auto;aspect-ratio:1/1;
+  background:url("images/crumpled-paper.webp") var(--paper-x) var(--paper-y)/100% auto no-repeat!important;
+  border:0!important;border-radius:0!important;
+  transform:translate(-50%,-50%) rotate(var(--paper-angle))!important;
+  z-index:-1!important;opacity:.72;filter:brightness(1.30) saturate(.58);pointer-events:none;transition:none!important;
+}
+body .reference-grid>.reference-card.reference-card.ref-2 .tile-body {--paper-angle:18deg;--paper-x:65%;--paper-y:18%;}
+body .reference-grid>.reference-card.reference-card.ref-4 .tile-body {--paper-angle:-46deg;--paper-x:15%;--paper-y:80%;}
+body .reference-grid>.reference-card.reference-card.ref-6 .tile-body {--paper-angle:90deg;--paper-x:85%;--paper-y:40%;}
+body .reference-grid>.reference-card.reference-card.ref-8 .tile-body {--paper-angle:180deg;--paper-x:30%;--paper-y:65%;}
+body .reference-grid>.reference-card.reference-card.ref-10 .tile-body {--paper-angle:32deg;--paper-x:90%;--paper-y:15%;}
+body .reference-grid>.reference-card.reference-card.ref-12 .tile-body {--paper-angle:135deg;--paper-x:45%;--paper-y:90%;}
+body .reference-grid>.reference-card.reference-card.ref-14 .tile-body {--paper-angle:-18deg;--paper-x:5%;--paper-y:50%;}
+
+
+/* Feature banner matches the cream-and-gold price badges; paper stays on resort cards. */
+body.vd-home .intro-features.vd-feature-bar {
+  background:var(--vd-cream)!important;
+  border:1.5px solid var(--vd-gold)!important;
+  box-shadow:0 4px 12px rgba(7,56,68,.10),0 1px 3px rgba(7,56,68,.05)!important;
+}
+body .vd-feature-bar .feature-item+.feature-item {border-left-color:#d8ddda;}
+
+/* Tighten the visible logo/wordmark spacing without modifying the source artwork. */
+body .reference-header .site-brand .header-wordmark {margin-inline-start:-10px;}
+@media(min-width:1001px) {
+  body .reference-header .site-brand {transform:translateX(clamp(-34px,-2.4vw,-24px));}
+  body .reference-header .site-brand .header-wordmark {margin-inline-start:-25px;}
+  body.checkout-body .reference-header .site-brand .header-wordmark {margin-inline-start:-20px;}
+}
+
+/* Mobile: the transparent palm source contains its artwork on the far right.
+   Give it the whole hero canvas so cover crops only the empty left side,
+   never the artwork itself. Keep the photo and text in separate layers. */
+@media(max-width:760px) {
+  html,body {width:100%;max-width:100%;overflow-x:clip;}
+  body .reference-header.vd-menu-ready {
+    width:100%!important;max-width:100%!important;box-sizing:border-box;
+    padding-inline:12px!important;margin-inline:0!important;
+  }
+  body .reference-header.vd-menu-ready .site-brand {
+    margin-inline:0!important;transform:none!important;overflow:visible;
+  }
+  body .reference-header.vd-menu-ready .site-brand .header-logo {
+    object-fit:contain!important;object-position:center!important;min-width:0;
+  }
+  body.vd-home #home,body.vd-home .destinations {
+    width:100%;max-width:100%;min-width:0;box-sizing:border-box;
+    margin-inline:0!important;
+  }
+  body.vd-home .vd-hero {
+    width:100%;max-width:100%;min-width:0;margin-inline:0!important;
+    box-sizing:border-box;overflow:hidden!important;
+  }
+  body.vd-home .vd-hero-palm {
+    inset:0!important;width:100%!important;height:100%!important;
+    max-width:none!important;object-fit:cover!important;
+    object-position:right center!important;
+  }
+  body.vd-home .vd-hero-copy {
+    width:100%!important;max-width:100%;min-width:0;
+  }
+  body.vd-home .vd-hero-copy h1 img {
+    width:100%!important;max-width:100%!important;height:auto!important;
+  }
+}
+@supports not (overflow:clip) {
+  @media(max-width:760px) {html,body {overflow-x:hidden;}}
+}
+
+
+/* A single paper surface: its top edge overlaps the photo, with the original
+   14 wave silhouettes masking the same continuous background as the text. */
+body .reference-grid>.reference-card.reference-card {
+  --vd-wave-height:clamp(28px,3.6vw,48px);
+}
+body .reference-grid>.reference-card.reference-card .tile-body {
+  margin-top:calc(-1 * var(--vd-wave-height))!important;
+  padding-top:calc(15px + var(--vd-wave-height))!important;
+  min-height:calc(118px + var(--vd-wave-height))!important;
+  box-sizing:border-box;
+  -webkit-mask:var(--vd-wave-mask) top center / 100% var(--vd-wave-height) no-repeat, linear-gradient(#fff,#fff) bottom center / 100% calc(100% - var(--vd-wave-height) + 1px) no-repeat;
+  mask:var(--vd-wave-mask) top center / 100% var(--vd-wave-height) no-repeat, linear-gradient(#fff,#fff) bottom center / 100% calc(100% - var(--vd-wave-height) + 1px) no-repeat;
+  mask-mode:alpha;
+}
+body .reference-grid>.reference-card.reference-card .tile-body::after {content:none!important;display:none!important;}
+body .reference-grid>.reference-card.reference-card.ref-1 {--vd-wave-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%2080%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M0%2043%20C190%204%20320%208%20500%2038%20S825%2069%201000%2023%20L1000%2080%20L0%2080%20Z%22%2F%3E%3C%2Fsvg%3E");}
+body .reference-grid>.reference-card.reference-card.ref-2 {--vd-wave-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%2080%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M0%2018%20C240%2068%20390%2070%20580%2028%20S820%202%201000%2042%20L1000%2080%20L0%2080%20Z%22%2F%3E%3C%2Fsvg%3E");}
+body .reference-grid>.reference-card.reference-card.ref-3 {--vd-wave-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%2080%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M0%2055%20C230%2050%20340%205%20540%2013%20S800%2063%201000%2038%20L1000%2080%20L0%2080%20Z%22%2F%3E%3C%2Fsvg%3E");}
+body .reference-grid>.reference-card.reference-card.ref-4 {--vd-wave-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%2080%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M0%2022%20C310%206%20450%2069%20710%2049%20S900%2010%201000%2016%20L1000%2080%20L0%2080%20Z%22%2F%3E%3C%2Fsvg%3E");}
+body .reference-grid>.reference-card.reference-card.ref-5 {--vd-wave-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%2080%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M0%2061%20C230%208%20330%2010%20520%2043%20S780%2052%201000%2014%20L1000%2080%20L0%2080%20Z%22%2F%3E%3C%2Fsvg%3E");}
+body .reference-grid>.reference-card.reference-card.ref-6 {--vd-wave-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%2080%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M0%2025%20C175%2057%20350%2065%20515%2030%20S800%2012%201000%2049%20L1000%2080%20L0%2080%20Z%22%2F%3E%3C%2Fsvg%3E");}
+body .reference-grid>.reference-card.reference-card.ref-7 {--vd-wave-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%2080%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M0%2046%20C190%2062%20350%2012%20515%2010%20S808%2052%201000%2062%20L1000%2080%20L0%2080%20Z%22%2F%3E%3C%2Fsvg%3E");}
+body .reference-grid>.reference-card.reference-card.ref-8 {--vd-wave-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%2080%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M0%2014%20C180%208%20290%2048%20500%2055%20S850%2028%201000%2017%20L1000%2080%20L0%2080%20Z%22%2F%3E%3C%2Fsvg%3E");}
+body .reference-grid>.reference-card.reference-card.ref-9 {--vd-wave-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%2080%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M0%2058%20C220%2016%20320%2043%20505%2036%20S790%205%201000%2049%20L1000%2080%20L0%2080%20Z%22%2F%3E%3C%2Fsvg%3E");}
+body .reference-grid>.reference-card.reference-card.ref-10 {--vd-wave-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%2080%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M0%2033%20C230%204%20385%2064%20610%2049%20S810%2011%201000%2029%20L1000%2080%20L0%2080%20Z%22%2F%3E%3C%2Fsvg%3E");}
+body .reference-grid>.reference-card.reference-card.ref-11 {--vd-wave-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%2080%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M0%2052%20C175%2043%20310%201%20485%2022%20S755%2072%201000%2028%20L1000%2080%20L0%2080%20Z%22%2F%3E%3C%2Fsvg%3E");}
+body .reference-grid>.reference-card.reference-card.ref-12 {--vd-wave-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%2080%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M0%2020%20C200%2055%20350%2018%20560%2038%20S820%2074%201000%2022%20L1000%2080%20L0%2080%20Z%22%2F%3E%3C%2Fsvg%3E");}
+body .reference-grid>.reference-card.reference-card.ref-13 {--vd-wave-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%2080%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M0%2044%20C140%207%20260%208%20425%2034%20S733%2060%201000%2049%20L1000%2080%20L0%2080%20Z%22%2F%3E%3C%2Fsvg%3E");}
+body .reference-grid>.reference-card.reference-card.ref-14 {--vd-wave-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%2080%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M0%2057%20C175%2070%20365%2033%20525%2022%20S800%209%201000%2056%20L1000%2080%20L0%2080%20Z%22%2F%3E%3C%2Fsvg%3E");}
+
+/* Soft reflected light along the paper's curved upper edge, without a seam. */
+body .reference-grid>.reference-card.reference-card .tile-body::after {
+  content:""!important;display:block!important;position:absolute!important;
+  inset:0 0 auto!important;height:calc(var(--vd-wave-height) * 1.25);
+  background:var(--vd-wave-rim) top center / 100% 100% no-repeat!important;
+  z-index:0;pointer-events:none;opacity:.78;transition:none!important;
+}
+body .reference-grid>.reference-card.reference-card.ref-1 {--vd-wave-rim:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22soft%22%20filterUnits%3D%22userSpaceOnUse%22%20x%3D%22-40%22%20y%3D%22-30%22%20width%3D%221080%22%20height%3D%22160%22%3E%3CfeGaussianBlur%20stdDeviation%3D%225%205%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M0%2043%20C190%204%20320%208%20500%2038%20S825%2069%201000%2023%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%2215%22%20filter%3D%22url(%23soft)%22%2F%3E%3C%2Fsvg%3E");}
+body .reference-grid>.reference-card.reference-card.ref-2 {--vd-wave-rim:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22soft%22%20filterUnits%3D%22userSpaceOnUse%22%20x%3D%22-40%22%20y%3D%22-30%22%20width%3D%221080%22%20height%3D%22160%22%3E%3CfeGaussianBlur%20stdDeviation%3D%225%205%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M0%2018%20C240%2068%20390%2070%20580%2028%20S820%202%201000%2042%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%2215%22%20filter%3D%22url(%23soft)%22%2F%3E%3C%2Fsvg%3E");}
+body .reference-grid>.reference-card.reference-card.ref-3 {--vd-wave-rim:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22soft%22%20filterUnits%3D%22userSpaceOnUse%22%20x%3D%22-40%22%20y%3D%22-30%22%20width%3D%221080%22%20height%3D%22160%22%3E%3CfeGaussianBlur%20stdDeviation%3D%225%205%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M0%2055%20C230%2050%20340%205%20540%2013%20S800%2063%201000%2038%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%2215%22%20filter%3D%22url(%23soft)%22%2F%3E%3C%2Fsvg%3E");}
+body .reference-grid>.reference-card.reference-card.ref-4 {--vd-wave-rim:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22soft%22%20filterUnits%3D%22userSpaceOnUse%22%20x%3D%22-40%22%20y%3D%22-30%22%20width%3D%221080%22%20height%3D%22160%22%3E%3CfeGaussianBlur%20stdDeviation%3D%225%205%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M0%2022%20C310%206%20450%2069%20710%2049%20S900%2010%201000%2016%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%2215%22%20filter%3D%22url(%23soft)%22%2F%3E%3C%2Fsvg%3E");}
+body .reference-grid>.reference-card.reference-card.ref-5 {--vd-wave-rim:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22soft%22%20filterUnits%3D%22userSpaceOnUse%22%20x%3D%22-40%22%20y%3D%22-30%22%20width%3D%221080%22%20height%3D%22160%22%3E%3CfeGaussianBlur%20stdDeviation%3D%225%205%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M0%2061%20C230%208%20330%2010%20520%2043%20S780%2052%201000%2014%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%2215%22%20filter%3D%22url(%23soft)%22%2F%3E%3C%2Fsvg%3E");}
+body .reference-grid>.reference-card.reference-card.ref-6 {--vd-wave-rim:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22soft%22%20filterUnits%3D%22userSpaceOnUse%22%20x%3D%22-40%22%20y%3D%22-30%22%20width%3D%221080%22%20height%3D%22160%22%3E%3CfeGaussianBlur%20stdDeviation%3D%225%205%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M0%2025%20C175%2057%20350%2065%20515%2030%20S800%2012%201000%2049%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%2215%22%20filter%3D%22url(%23soft)%22%2F%3E%3C%2Fsvg%3E");}
+body .reference-grid>.reference-card.reference-card.ref-7 {--vd-wave-rim:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22soft%22%20filterUnits%3D%22userSpaceOnUse%22%20x%3D%22-40%22%20y%3D%22-30%22%20width%3D%221080%22%20height%3D%22160%22%3E%3CfeGaussianBlur%20stdDeviation%3D%225%205%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M0%2046%20C190%2062%20350%2012%20515%2010%20S808%2052%201000%2062%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%2215%22%20filter%3D%22url(%23soft)%22%2F%3E%3C%2Fsvg%3E");}
+body .reference-grid>.reference-card.reference-card.ref-8 {--vd-wave-rim:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22soft%22%20filterUnits%3D%22userSpaceOnUse%22%20x%3D%22-40%22%20y%3D%22-30%22%20width%3D%221080%22%20height%3D%22160%22%3E%3CfeGaussianBlur%20stdDeviation%3D%225%205%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M0%2014%20C180%208%20290%2048%20500%2055%20S850%2028%201000%2017%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%2215%22%20filter%3D%22url(%23soft)%22%2F%3E%3C%2Fsvg%3E");}
+body .reference-grid>.reference-card.reference-card.ref-9 {--vd-wave-rim:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22soft%22%20filterUnits%3D%22userSpaceOnUse%22%20x%3D%22-40%22%20y%3D%22-30%22%20width%3D%221080%22%20height%3D%22160%22%3E%3CfeGaussianBlur%20stdDeviation%3D%225%205%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M0%2058%20C220%2016%20320%2043%20505%2036%20S790%205%201000%2049%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%2215%22%20filter%3D%22url(%23soft)%22%2F%3E%3C%2Fsvg%3E");}
+body .reference-grid>.reference-card.reference-card.ref-10 {--vd-wave-rim:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22soft%22%20filterUnits%3D%22userSpaceOnUse%22%20x%3D%22-40%22%20y%3D%22-30%22%20width%3D%221080%22%20height%3D%22160%22%3E%3CfeGaussianBlur%20stdDeviation%3D%225%205%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M0%2033%20C230%204%20385%2064%20610%2049%20S810%2011%201000%2029%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%2215%22%20filter%3D%22url(%23soft)%22%2F%3E%3C%2Fsvg%3E");}
+body .reference-grid>.reference-card.reference-card.ref-11 {--vd-wave-rim:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22soft%22%20filterUnits%3D%22userSpaceOnUse%22%20x%3D%22-40%22%20y%3D%22-30%22%20width%3D%221080%22%20height%3D%22160%22%3E%3CfeGaussianBlur%20stdDeviation%3D%225%205%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M0%2052%20C175%2043%20310%201%20485%2022%20S755%2072%201000%2028%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%2215%22%20filter%3D%22url(%23soft)%22%2F%3E%3C%2Fsvg%3E");}
+body .reference-grid>.reference-card.reference-card.ref-12 {--vd-wave-rim:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22soft%22%20filterUnits%3D%22userSpaceOnUse%22%20x%3D%22-40%22%20y%3D%22-30%22%20width%3D%221080%22%20height%3D%22160%22%3E%3CfeGaussianBlur%20stdDeviation%3D%225%205%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M0%2020%20C200%2055%20350%2018%20560%2038%20S820%2074%201000%2022%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%2215%22%20filter%3D%22url(%23soft)%22%2F%3E%3C%2Fsvg%3E");}
+body .reference-grid>.reference-card.reference-card.ref-13 {--vd-wave-rim:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22soft%22%20filterUnits%3D%22userSpaceOnUse%22%20x%3D%22-40%22%20y%3D%22-30%22%20width%3D%221080%22%20height%3D%22160%22%3E%3CfeGaussianBlur%20stdDeviation%3D%225%205%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M0%2044%20C140%207%20260%208%20425%2034%20S733%2060%201000%2049%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%2215%22%20filter%3D%22url(%23soft)%22%2F%3E%3C%2Fsvg%3E");}
+body .reference-grid>.reference-card.reference-card.ref-14 {--vd-wave-rim:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22soft%22%20filterUnits%3D%22userSpaceOnUse%22%20x%3D%22-40%22%20y%3D%22-30%22%20width%3D%221080%22%20height%3D%22160%22%3E%3CfeGaussianBlur%20stdDeviation%3D%225%205%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M0%2057%20C175%2070%20365%2033%20525%2022%20S800%209%201000%2056%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%2215%22%20filter%3D%22url(%23soft)%22%2F%3E%3C%2Fsvg%3E");}
+
+/* Light crumpled-paper accents on the other surfaces. The stronger texture
+   remains exclusive to the resort card bodies; existing color and borders stay. */
+body.vd-home .intro-features.vd-feature-bar,
+body .reference-grid>.reference-card.reference-card .tile-price,
+body .reference-grid>.reference-card.reference-card .tile-price:hover,
+body.detail-page .detail-hero .detail-price[class],
+body.detail-page .package-fact-price {
+  background-image:linear-gradient(rgba(255,249,237,.87),rgba(255,249,237,.87)),url("images/crumpled-paper.webp")!important;
+  background-size:cover,cover!important;
+  background-position:center,center 38%!important;
+  background-repeat:no-repeat!important;
+}
+body .guest-review,body .guest-review:nth-child(3n+2),body .guest-review:hover,
+body .checkout-page .steps,body .checkout-page .panel,body .checkout-page .summarycard,body .checkout-page .support {
+  background-image:linear-gradient(rgba(255,253,248,.89),rgba(255,253,248,.89)),url("images/crumpled-paper.webp")!important;
+  background-size:cover,cover!important;
+  background-position:center,center 45%!important;
+  background-repeat:no-repeat!important;
+}
+body .guest-review:nth-child(2n),body .reference-grid>.reference-card.reference-card:nth-child(even) .tile-price {
+  background-position:center,center 72%!important;
+}
+body .cta-panel {
+  background-image:linear-gradient(rgba(232,243,238,.91),rgba(232,243,238,.91)),url("images/crumpled-paper.webp")!important;
+  background-size:cover,cover!important;
+  background-position:center,center 25%!important;
+  background-repeat:no-repeat!important;
+}
+
+/* Price badges share the exact flat cream/teal surface of View Details. */
+body .reference-grid>.reference-card.reference-card .tile-price,
+body .reference-grid>.reference-card.reference-card .tile-price:hover {
+  background:var(--vd-paper)!important;
+  background-image:none!important;
+  color:var(--vd-teal-dark)!important;
+  border:1.5px solid var(--vd-teal)!important;
+  border-radius:10px!important;
+  box-shadow:none!important;text-shadow:none!important;transform:none!important;filter:none!important;
+}

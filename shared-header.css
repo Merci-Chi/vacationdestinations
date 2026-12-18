@@ -1,0 +1,133 @@
+/* One header design on every page, including cart and checkout. */
+body .reference-header,body.checkout-body .reference-header {
+  box-sizing:border-box;position:sticky!important;top:0!important;z-index:100!important;
+  width:100%!important;max-width:none!important;margin:0!important;
+  background:rgba(255,253,250,.97)!important;backdrop-filter:blur(12px);
+  border-bottom:1px solid #e6e1d6!important;box-shadow:0 2px 10px #07384413!important;
+  font-family:'Nunito Sans',sans-serif!important;
+}
+body .reference-header .site-brand .header-logo,body.checkout-body .reference-header .site-brand .header-logo{width:40%!important;flex:0 0 40%}
+body .reference-header .site-brand .header-wordmark,body.checkout-body .reference-header .site-brand .header-wordmark{width:60%!important;flex:0 0 60%}
+body .reference-header .main-nav a{font-family:'Nunito Sans',sans-serif!important;color:#0b3446!important;font-weight:600!important;white-space:nowrap}
+body .reference-header .main-nav a.nav-active{color:#006058!important}
+body .reference-header .main-nav a.nav-active::after{transform:scaleX(1)!important;background:#ffc83d!important}
+@media(min-width:1001px){
+  body .reference-header,body.checkout-body .reference-header{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:clamp(12px,2vw,30px)!important;height:91px!important;min-height:91px!important;padding:8px clamp(22px,4vw,60px)!important}
+  body .reference-header .site-brand,body.checkout-body .reference-header .site-brand{width:278px!important;flex:0 0 auto!important;transform:translateX(clamp(-34px,-2.4vw,-24px))!important}
+  body .reference-header .site-brand img,body.checkout-body .reference-header .site-brand img{max-height:70px!important;height:auto!important;object-fit:contain!important}
+  body .reference-header .site-brand .header-wordmark,body.checkout-body .reference-header .site-brand .header-wordmark{margin-inline-start:-25px!important}
+  body .reference-header>.main-nav,body.checkout-body .reference-header>.main-nav{display:flex!important;flex-wrap:nowrap!important;order:0!important;width:auto!important;margin:0 0 0 auto!important;gap:clamp(12px,1.8vw,30px)!important;align-items:center!important;justify-content:flex-end!important}
+  body .reference-header .main-nav a,body.checkout-body .reference-header .main-nav a{font-size:14px!important;padding:10px 0!important}
+  body .reference-header>.primary-action,body.checkout-body .reference-header>.primary-action{display:inline-flex!important;flex:0 0 auto!important;min-height:48px!important;line-height:1.25!important;align-items:center!important;font-size:14px!important;padding:14px 18px!important;gap:12px!important;white-space:nowrap}
+}
+@media(min-width:1001px) and (max-width:1180px){
+  body .reference-header .site-brand,body.checkout-body .reference-header .site-brand{width:215px!important}
+  body .reference-header .main-nav a,body.checkout-body .reference-header .main-nav a{font-size:12px!important}
+  body .reference-header>.primary-action,body.checkout-body .reference-header>.primary-action{font-size:12px!important;padding:12px!important}
+}
+@media(max-width:1000px) {
+  body .reference-header.vd-menu-ready {
+    display:grid!important;grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;justify-content:space-between;gap:8px 12px!important;
+    height:auto!important;min-height:0!important;padding:9px 16px!important;
+    position:sticky!important;top:0;z-index:100;overflow:visible!important;
+  }
+  body .reference-header.vd-menu-ready .site-brand {
+    grid-column:1;grid-row:1;width:min(205px,100%)!important;
+    min-width:0;max-width:100%;height:auto!important;justify-self:start;
+  }
+  body .reference-header.vd-menu-ready .site-brand .header-logo {width:40%!important;max-height:54px!important;}
+  body .reference-header.vd-menu-ready .site-brand .header-wordmark {width:60%!important;max-height:54px!important;}
+  body .reference-header.vd-menu-ready .vd-menu-toggle {
+    grid-column:2;grid-row:1;display:inline-flex;align-items:center;justify-content:center;
+    gap:7px;min-height:44px;min-width:44px;padding:9px 12px;white-space:nowrap;
+    border:1px solid #d8e2de;border-radius:9px;background:var(--vd-paper);
+    color:var(--vd-ink);font:800 13px/1 'Nunito Sans',sans-serif;cursor:pointer;
+  }
+  .vd-menu-lines{display:flex;flex-direction:column;gap:4px;width:18px;flex:none;}
+  .vd-menu-lines i{display:block;width:100%;height:2px;border-radius:2px;background:currentColor;}
+  .vd-menu-toggle[aria-expanded="true"] .vd-menu-lines i:nth-child(1){transform:translateY(6px) rotate(45deg);}
+  .vd-menu-toggle[aria-expanded="true"] .vd-menu-lines i:nth-child(2){opacity:0;}
+  .vd-menu-toggle[aria-expanded="true"] .vd-menu-lines i:nth-child(3){transform:translateY(-6px) rotate(-45deg);}
+  .vd-menu-toggle:focus-visible{outline:3px solid var(--vd-gold);outline-offset:3px;}
+  body .reference-header.vd-menu-ready:not(.vd-menu-open)>.main-nav,
+  body .reference-header.vd-menu-ready:not(.vd-menu-open)>.primary-action{display:none!important;}
+  body .reference-header.vd-menu-ready.vd-menu-open>.main-nav{
+    display:flex!important;grid-column:1/-1;grid-row:2;flex-direction:column;
+    align-items:stretch;justify-content:flex-start;gap:0!important;width:100%!important;margin:0!important;
+    border-top:1px solid #e1e7e3;padding-top:4px;
+  }
+  body .reference-header.vd-menu-ready.vd-menu-open>.main-nav a{
+    display:flex;align-items:center;min-height:44px;padding:10px 9px!important;
+    font-size:15px!important;line-height:1.4;text-align:left;border-bottom:1px solid #e6eae7;
+  }
+  body .reference-header.vd-menu-ready.vd-menu-open>.main-nav a::after{display:none;}
+  body .reference-header.vd-menu-ready.vd-menu-open>.main-nav .nav-active{color:var(--vd-teal)!important;}
+  body .reference-header.vd-menu-ready.vd-menu-open>.primary-action{
+    grid-column:1/-1;grid-row:3;display:flex!important;width:100%;margin:0!important;min-height:46px!important;
+    padding:11px 16px!important;font-size:15px!important;
+  }
+}
+
+@media(max-width:1000px){
+  body .reference-header.vd-menu-ready .site-brand{transform:none!important;margin-inline:0!important}
+  body .reference-header.vd-menu-ready .site-brand .header-wordmark{margin-inline-start:-10px!important}
+  body .reference-header.vd-menu-ready.vd-menu-open>.main-nav .nav-active{background:#e8f5f2!important;border-radius:8px;border-left:3px solid #ffc83d!important;font-weight:800!important}
+  body .reference-header.vd-menu-ready.vd-menu-open>.main-nav{order:0!important}
+}
+@media(max-width:360px){body .reference-header.vd-menu-ready .site-brand{width:min(175px,100%)!important}}
+/* Compact review cards with a single section heading and edge-mounted controls. */
+body.vd-home .guest-reviews{padding-top:clamp(30px,4vw,56px)!important;padding-bottom:clamp(30px,4vw,56px)!important}
+body .guest-reviews-heading{margin-bottom:20px!important}
+body .guest-reviews-heading h2{margin:0!important}
+body .vd-review-carousel{position:relative;scroll-margin-top:calc(var(--vd-header-height,91px) + 12px)}
+body .guest-reviews-grid{gap:18px!important;padding:8px 18px 12px!important;scroll-padding-inline:18px;scrollbar-width:none}
+body .guest-reviews-grid::-webkit-scrollbar{display:none}
+body .guest-reviews-grid>.guest-review{flex:0 0 calc((100% - 36px)/3);padding:16px 18px!important;min-width:0;min-height:0!important;border-radius:15px}
+body .guest-review-mark{font-size:45px;height:26px;margin:0 0 5px;color:#006058!important}
+body .guest-review blockquote{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;text-overflow:ellipsis;flex:none;line-height:1.55;height:4.65em;max-height:4.65em;margin:0 0 12px!important;font-size:14px}
+body .guest-review-author{padding-top:10px;gap:9px}
+body .guest-reviews-grid .guest-review-avatar{width:38px;height:38px;flex-basis:38px;border:2px solid #fff;box-shadow:none}
+body .guest-review-author h3{font-size:13px}
+body .vd-review-carousel .guest-review-controls{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;z-index:5;pointer-events:none;margin:0!important;padding:0!important}
+body .vd-review-carousel .guest-review-controls button{pointer-events:auto;width:44px;height:44px;min-width:44px;min-height:44px;border-radius:50%!important;background:#fffdf8!important;color:#006058!important;border:1px solid #006058!important;box-shadow:0 4px 13px #07384435!important;transform:none!important;display:grid;place-items:center}
+body .vd-review-carousel .guest-review-controls button:hover:not(:disabled){background:#006058!important;color:#fff!important}
+body .vd-review-carousel .guest-review-controls button:disabled{opacity:.38;cursor:default}
+body .vd-review-carousel .guest-review-controls svg{width:22px;height:22px}
+body.vd-home #destinations,body.vd-home #how-it-works{scroll-margin-top:calc(var(--vd-header-height,91px) + 12px)}
+@media(max-width:900px){body .guest-reviews-grid>.guest-review{flex-basis:calc((100% - 18px)/2)}}
+@media(max-width:600px){body .guest-reviews-grid{padding-inline:20px!important;scroll-padding-inline:20px}body .guest-reviews-grid>.guest-review{flex-basis:100%;padding:15px 23px!important}body .vd-review-carousel .guest-review-controls button{width:38px;height:38px;min-width:38px;min-height:38px}}
+
+/* Taller, clickable review previews with measured whole-word truncation. */
+body .guest-reviews-grid>.guest-review{padding:19px 20px!important;cursor:pointer;transition:box-shadow .2s,border-color .2s!important;min-height:0!important}
+body .guest-reviews-grid>.guest-review:hover{border-color:#91b7ae!important;box-shadow:0 6px 18px #07384420!important}
+body .guest-reviews-grid>.guest-review:focus-visible{outline:3px solid #ffc83d;outline-offset:-3px}
+body .guest-review blockquote{display:block;-webkit-line-clamp:unset;line-height:1.55;height:6.2em;max-height:6.2em;overflow:hidden;overflow-wrap:normal;word-break:normal;text-overflow:clip;margin-bottom:14px!important}
+body .guest-review .vd-review-ellipsis{display:inline;color:#006058;font-weight:900;font-size:1.15em;letter-spacing:.08em;line-height:0;white-space:nowrap}
+body .guest-review-author{margin-top:auto;padding-top:12px}
+.vd-review-dialog{box-sizing:border-box;width:min(610px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 36px);padding:0;border:1px solid #e4d9c5;border-radius:20px;background:#fffdf8;color:#073844;box-shadow:0 22px 80px #07384455;overflow:auto;font-family:'Nunito Sans',sans-serif}
+.vd-review-dialog::backdrop{background:#07384488;backdrop-filter:blur(4px)}
+.vd-review-modal-inner{position:relative;padding:clamp(22px,4vw,34px)}
+.vd-review-close{position:absolute;top:13px;right:13px;width:42px;height:42px;border:1px solid #d8e2de;border-radius:50%;background:#fffdf8;color:#006058;font-size:29px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.vd-review-modal-kicker{color:#006058;font-weight:900;font-size:11px;letter-spacing:.13em;margin-bottom:14px;padding-right:45px}
+.vd-review-modal-author{display:flex;align-items:center;gap:12px;padding-right:35px}
+.vd-review-modal-author img{width:50px;height:50px;flex:0 0 50px;object-fit:cover;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 6px #07384425}
+.vd-review-modal-author h2{font:900 clamp(19px,3vw,25px)/1.25 'Nunito Sans',sans-serif;color:#073844;margin:0;overflow-wrap:anywhere}
+#vd-review-modal-quote{font-size:16px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;margin:22px 0 26px;color:#315b65}
+.vd-review-modal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #e4d9c5;padding-top:16px}
+.vd-review-modal-nav button{border:1px solid #006058;border-radius:9px;background:#fffdf8;color:#006058;font:800 14px/1.3 'Nunito Sans',sans-serif;min-height:44px;padding:8px 12px;cursor:pointer;white-space:nowrap}
+.vd-review-modal-nav button:hover,.vd-review-close:hover{background:#e8f5f2}
+.vd-review-modal-nav button:focus-visible,.vd-review-close:focus-visible{outline:3px solid #ffc83d;outline-offset:2px}
+#vd-review-modal-count{font-size:13px;color:#587580;white-space:nowrap;font-weight:800}
+@media(max-width:600px){body .guest-reviews-grid>.guest-review{padding:18px 24px!important}.vd-review-modal-nav button{padding:8px 9px}#vd-review-modal-quote{font-size:15px}}
+
+/* Keep the review dialog and its navigation stationary between reviews. */
+.vd-review-dialog{height:440px;height:min(440px,calc(100dvh - 36px));overflow:hidden}
+.vd-review-modal-inner{box-sizing:border-box;height:100%;display:flex;flex-direction:column;overflow:hidden}
+.vd-review-modal-kicker,.vd-review-modal-author,.vd-review-modal-nav{flex:0 0 auto}
+#vd-review-modal-quote{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.vd-review-modal-nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);margin-top:auto}
+.vd-review-modal-nav button{width:100%;max-width:120px;box-sizing:border-box}
+.vd-review-modal-nav button:last-child{justify-self:end}
+@media(max-width:600px){.vd-review-dialog{height:460px;height:min(460px,calc(100dvh - 36px))}}
+@media(max-height:390px){.vd-review-modal-inner{padding:14px 18px}.vd-review-modal-kicker{margin-bottom:8px}#vd-review-modal-quote{margin:10px 0 12px}.vd-review-modal-nav{padding-top:8px}}

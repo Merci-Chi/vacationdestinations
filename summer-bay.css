@@ -1,0 +1,128 @@
+/* Summer Bay's two condo offers and complete resort gallery. */
+body .reference-grid>.summer-bay-card .tile-copy{width:100%}
+body .reference-grid>.summer-bay-card h3{font-size:clamp(25px,2.6vw,35px)!important;line-height:1.12!important;margin-bottom:7px!important}
+body .reference-grid>.summer-bay-card .summer-bay-prices{width:176px!important;min-width:176px!important;max-width:176px!important;padding:12px 13px!important;min-height:112px!important;gap:6px}
+.summer-price-line{display:flex;justify-content:space-between;align-items:center;width:100%;gap:10px}
+body .reference-grid>.summer-bay-card .summer-price-line span{font-size:9px!important;text-transform:none;letter-spacing:0!important;text-align:left}
+body .reference-grid>.summer-bay-card .summer-price-line strong{font-size:24px!important;line-height:1!important;letter-spacing:-.03em!important}
+body .reference-grid>.summer-bay-card .tile-location{max-width:calc(100% - 210px);font-size:9px;line-height:1.4}
+.summer-bay-page .summer-section{margin-top:46px;scroll-margin-top:140px}
+.summer-eyebrow{font:900 10px/1.5 'Nunito Sans',sans-serif;letter-spacing:.18em;color:#c65a16}
+.summer-bay-page .summer-section>h2{font:500 clamp(28px,3vw,39px)/1.2 'Bree Serif',Georgia,serif;letter-spacing:-.02em;margin:10px 0 22px;color:#073044}
+.summer-intro{color:#466773;font-size:14px;margin-top:-8px;line-height:1.7}
+.summer-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.summer-option{padding:30px;border:1px solid white;border-radius:21px;background:linear-gradient(145deg,#fffdf7,#fff0d9);box-shadow:inset 2px 3px 5px #fff,inset -3px -4px 8px #b9914e26,0 5px 0 #e4d9c8,0 16px 30px #123b491a;scroll-margin-top:140px}
+.summer-option:nth-child(2){background:linear-gradient(145deg,#fcffff,#e5f5f4);box-shadow:inset 2px 3px 5px #fff,inset -3px -4px 8px #0f6c7a20,0 5px 0 #cddfdf,0 16px 30px #123b491a}
+.summer-option h3{font:500 27px/1.2 'Bree Serif',Georgia,serif;color:#073044;margin:12px 0}
+.summer-option-price{font:900 46px/1.1 'Nunito Sans',sans-serif;color:#a34b0d;letter-spacing:-.04em}
+.summer-option:nth-child(2) .summer-option-price{color:#086477}
+.summer-option>p{font-size:14px;color:#415f69;margin:12px 0}
+.summer-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.summer-photo{display:block;padding:0;border:4px solid white;border-radius:15px;overflow:hidden;background:white;text-align:left;min-width:0;box-shadow:0 4px 0 #dce5e3,0 12px 24px #07304421;transition:transform .2s,box-shadow .2s}
+.summer-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.summer-photo span{display:block;padding:12px 10px;color:#244d5e;font-size:12px;line-height:1.45;font-weight:700}
+.summer-photo:hover{transform:translateY(-4px);box-shadow:0 6px 0 #dce5e3,0 17px 26px #0730442b}
+.summer-photo:focus-visible{outline:3px solid #eb8b27;outline-offset:5px}
+.summer-resort-reviews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:start}
+.summer-resort-review{background:#fffaf2;padding:27px;border:1px solid #fff;border-radius:19px;box-shadow:inset 2px 2px 5px #fff,inset -2px -3px 6px #ad8a4821,0 5px 0 #e4d9c8,0 14px 25px #123b4917}
+.summer-resort-review h3{font:500 21px/1.35 'Bree Serif',Georgia,serif;color:#073044;margin:0 0 15px}
+.summer-resort-review blockquote{margin:0 0 15px;color:#415f69;font-size:13px;line-height:1.8}
+.summer-resort-review>p{color:#0b5b6d;font-size:13px;font-weight:800;margin:20px 0 0}
+.summer-bay-page .summer-reservations{margin-top:45px;background:#f6faf9!important}
+.summer-contact{display:flex;flex-wrap:wrap;gap:12px 28px;margin:25px 0;font-weight:800;font-size:14px;color:#096879}
+.summer-contact a{overflow-wrap:anywhere;min-width:0}
+.summer-reservations h3{color:#073044;font-size:18px;margin-top:25px}
+.summer-reservations p>a:not(.detail-cta){text-decoration:underline;text-underline-offset:3px}
+.summer-lightbox{width:min(1100px,94vw);max-height:94vh;max-height:94dvh;padding:15px;border:1px solid #ffffff40;border-radius:18px;background:#062b3b;color:#fff;box-shadow:0 28px 90px #0009}
+.summer-lightbox::backdrop{background:#001622e8}
+.summer-lightbox>img{display:block;width:100%;height:65vh;height:65dvh;object-fit:contain;background:#031e2b}
+.summer-lightbox-bar,.summer-lightbox-bottom{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.summer-lightbox-bar p,.summer-lightbox-bottom p{color:#eef8fa;font-size:13px;margin:10px 0;text-align:center}
+.summer-lightbox button{border:1px solid #ffffff60;border-radius:9px;background:#0e576a;color:white;padding:9px 14px;font-weight:800}
+.summer-lightbox button:hover{background:#16798e}
+.summer-lightbox button:focus-visible{outline:3px solid #ffc662;outline-offset:3px}
+@media(max-width:900px){.summer-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.summer-resort-reviews{grid-template-columns:1fr}.summer-bay-page .summer-section{scroll-margin-top:180px}}
+@media(max-width:600px){.summer-options{grid-template-columns:1fr}.summer-option{padding:25px}.summer-gallery{gap:15px}.summer-photo span{font-size:11px;padding:9px 6px}.summer-lightbox>img{height:58dvh}.summer-bay-page .summer-section{margin-top:35px}.summer-bay-page .detail-hero-copy .detail-cta{margin-top:25px}}
+@media(prefers-reduced-motion:reduce){.summer-photo{transition:none}.summer-photo:hover{transform:none}}
+
+
+/* Ordered photo categories share one full-gallery viewer. */
+.summer-gallery-all{display:grid;gap:34px}
+.summer-gallery-category{min-width:0}
+.summer-category-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid #d6e1e1;padding-bottom:12px;margin-bottom:20px}
+.summer-category-heading h3{font-family:'Bree Serif',Georgia,serif;font-size:25px;color:#073044;margin:0;line-height:1.3}
+.summer-category-heading>span{font:800 11px/1.3 'Nunito Sans',sans-serif;letter-spacing:.04em;color:#416774;background:#edf5f4;border:1px solid #d8e8e5;border-radius:20px;padding:7px 12px}
+.summer-lightbox [data-photo-counter]{text-align:left;font-weight:800}
+
+/* One stacked-photo card per category, all in a single row. */
+.summer-gallery-all.category-stacks-enabled{display:grid;grid-template-columns:repeat(var(--category-count,3),minmax(0,1fr));gap:clamp(14px,3vw,38px);padding:20px 0 12px;align-items:start}
+.category-stacks-enabled .summer-category-heading,.summer-category-originals[hidden]{display:none!important}
+.category-stack{position:relative;display:block;width:100%;min-width:0;padding:18px 0 0;background:transparent;border:0;color:#073044;text-align:center;isolation:isolate;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.category-stack-stage{position:relative;display:block;width:100%;padding:4px 11% 0;perspective:900px}
+.category-stack-frame{display:block;width:78%;position:absolute;left:11%;top:4px;padding:5px;border:1px solid #ffffffbf;border-radius:16px;background:linear-gradient(145deg,#fff,#e4edeb);box-shadow:inset 1px 2px 3px #fff,0 4px 0 #d0dedb,0 12px 24px #07304424;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s;transform-origin:center 85%;pointer-events:none}
+.category-stack-frame img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:11px}
+.category-stack-frame-0{position:relative;width:100%;left:auto;top:auto;z-index:3;transform:translateY(0)}
+.category-stack-frame-1{z-index:1;transform:translate(-2%,-3%) rotate(-3deg)}
+.category-stack-frame-2{z-index:2;transform:translate(2%,-3%) rotate(3deg)}
+.category-stack-label{display:grid;gap:7px;position:relative;z-index:4;margin:23px 0 0;padding:0 3px}
+.category-stack-label strong{font-family:'Bree Serif',Georgia,serif;font-size:clamp(19px,2.5vw,29px);line-height:1.2;font-weight:500}
+.category-stack-label>span{font:700 12px/1.5 'Nunito Sans',sans-serif;color:#4c707d}
+.category-stack:is(:hover,:focus-visible){z-index:10;outline:none}
+.category-stack:focus-visible .category-stack-frame-0{outline:3px solid #ef9a32;outline-offset:5px}
+.category-stack:is(:hover,:focus-visible) .category-stack-frame-0{transform:translateY(-7px);box-shadow:inset 1px 2px 3px #fff,0 5px 0 #cddbd8,0 20px 30px #07304438}
+.category-stack[data-preview-count="2"]:is(:hover,:focus-visible) .category-stack-frame-0{transform:translate(9%,-6px) rotate(4deg)}
+.category-stack[data-preview-count="2"]:is(:hover,:focus-visible) .category-stack-frame-1{transform:translate(-15%,-10%) rotate(-9deg)}
+.category-stack[data-preview-count="3"]:is(:hover,:focus-visible) .category-stack-frame-1{transform:translate(-17%,-9%) rotate(-10deg)}
+.category-stack[data-preview-count="3"]:is(:hover,:focus-visible) .category-stack-frame-2{transform:translate(17%,-9%) rotate(10deg)}
+@media(max-width:600px){.summer-gallery-all.category-stacks-enabled{gap:10px;padding-top:12px}.category-stack-frame{padding:3px;border-radius:10px}.category-stack-frame img{border-radius:6px}.category-stack-label{margin-top:17px;gap:5px}.category-stack-label strong{font-size:18px}.category-stack-label>span{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.category-stack-frame{transition:none}}
+
+/* Category thumbnails keep the selected photo visible and gently darkened. */
+.summer-lightbox-thumbnails{display:flex;gap:10px;overflow-x:auto;padding:12px 4px 8px;scrollbar-width:thin;scrollbar-color:#5992a0 #062b3b}
+.summer-lightbox .summer-lightbox-thumbnail{flex:0 0 86px;width:86px;height:65px;padding:0;overflow:hidden;border:2px solid #ffffff60;border-radius:8px;background:#031e2b;cursor:pointer;transition:transform .2s,border-color .2s}
+.summer-lightbox-thumbnail img{display:block;width:100%;height:100%;object-fit:cover;transition:filter .2s}
+.summer-lightbox .summer-lightbox-thumbnail[aria-pressed="true"]{border-color:#ffc662;box-shadow:0 0 0 1px #ffc662}
+.summer-lightbox-thumbnail[aria-pressed="true"] img{filter:brightness(.55)}
+.summer-lightbox .summer-lightbox-thumbnail:hover{transform:translateY(-3px);border-color:#fff}
+.summer-lightbox>img{height:55vh;height:55dvh}
+@media(max-width:600px){.summer-lightbox>img{height:48dvh}.summer-lightbox .summer-lightbox-thumbnail{flex-basis:70px;width:70px;height:54px}}
+@media(prefers-reduced-motion:reduce){.summer-lightbox .summer-lightbox-thumbnail,.summer-lightbox-thumbnail img{transition:none}}
+
+/* Photo-first package pages with clear room, price and amenity hierarchy. */
+.detail-page .package-stay-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin:30px 0}
+.detail-page .package-fact{display:flex;flex-direction:column;justify-content:center;gap:12px;padding:24px 28px;border:1px solid #fff;border-radius:18px;background:linear-gradient(145deg,#fffdf7,#f5ead7);box-shadow:inset 2px 2px 4px #fff,inset -2px -3px 6px #bba98724,0 4px 0 #e0d8cb,0 12px 24px #07304412}
+.detail-page .package-fact>span{font:800 11px/1.4 'Nunito Sans',sans-serif;text-transform:uppercase;letter-spacing:.12em;color:#56727a}
+.detail-page .package-fact>strong{font:900 clamp(20px,2.4vw,28px)/1.3 'Nunito Sans',sans-serif;color:#073044}
+.detail-page .package-fact-price{background:linear-gradient(145deg,#fff3db,#ffe0a7)}
+.detail-page .package-fact-price>strong{font-size:clamp(42px,5vw,62px);line-height:1.05;color:#a34b0d;letter-spacing:-.04em}
+.detail-page .package-source-details{padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible}
+.package-description-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+.detail-page .package-info-card{min-width:0;padding:28px;border:1px solid #e9e1d5;border-radius:19px;background:#fffdfa;box-shadow:inset 1px 2px 3px #fff,0 4px 0 #e7e4dd,0 12px 25px #07304410}
+.detail-page .package-info-card:has(>.package-facts-grid),.detail-page .package-info-card:has(>h2),.detail-page .package-overview{grid-column:1/-1}
+.detail-page .package-source-details h2,.detail-page .detail-panel>h2{font-family:'Bree Serif',Georgia,serif;font-size:clamp(27px,3vw,36px)!important;line-height:1.2;color:#073044;margin:0 0 19px}
+.detail-page .package-source-details .package-info-card>h3{font:500 clamp(22px,2.4vw,27px)/1.25 'Bree Serif',Georgia,serif;color:#073044;margin:0 0 17px}
+.detail-page .package-source-details p,.detail-page .package-source-details li,.detail-page .detail-panel p,.detail-page .detail-panel li{font-size:16px;line-height:1.8;color:#415f69}
+.detail-page .package-source-details strong,.detail-page .detail-panel li strong{font-weight:900;color:#123f50}
+.detail-page .package-info-card>p:first-of-type{margin-top:0}
+.detail-page .package-source-details li,.detail-page .detail-panel li{margin:7px 0;padding-left:3px}
+.detail-page .package-source-details li::marker,.detail-page .detail-panel li::marker{color:#d5761e}
+.package-facts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}
+.detail-page .package-important{font-weight:900!important;color:#774311!important;padding:18px 22px;background:#fff0d6;border-left:4px solid #e89832;border-radius:10px}
+.detail-page .detail-hero .detail-price{font-size:clamp(52px,6vw,78px)!important;line-height:1.1!important;font-weight:900!important}
+.detail-page .detail-panels{gap:24px;margin-top:32px}
+.detail-page .detail-panels>.detail-panel{border:1px solid #e9e1d5;border-radius:19px;box-shadow:inset 1px 2px 3px #fff,0 4px 0 #e7e4dd,0 12px 25px #07304410}
+@media(max-width:700px){.package-description-grid{grid-template-columns:1fr}.detail-page .package-info-card{padding:23px}.detail-page .package-stay-summary{grid-template-columns:1fr}.detail-page .package-source-details p,.detail-page .package-source-details li{font-size:15px}}
+
+.detail-page .package-info-card{font-size:16px;line-height:1.8;color:#415f69}
+
+/* Resort reviews use the homepage's embossed traveler cards. */
+.summer-resort-reviews.guest-reviews-grid{align-items:stretch}
+.summer-resort-review.guest-review{padding:29px 28px 25px;min-height:340px;border-radius:22px;background:linear-gradient(145deg,#fffefa,#fff7ec);box-shadow:inset 2px 3px 5px #fff,inset -3px -4px 8px #b9914e21,0 6px 0 #e4d9c8,0 15px 30px #123b4921}
+.summer-resort-review.guest-review:nth-child(3n+2){background:linear-gradient(145deg,#fcffff,#eef8f7);box-shadow:inset 2px 3px 5px #fff,inset -3px -4px 8px #0f6c7a15,0 6px 0 #d2e3e2,0 15px 30px #123b4921}
+.summer-resort-review.guest-review blockquote{flex:1;margin:0 0 26px;color:#2c4e5c;font-size:14px;line-height:1.8}
+.summer-resort-review .guest-review-author{margin-top:auto}
+.summer-resort-review .guest-review-author h3{font-family:'Nunito Sans',sans-serif!important;font-size:14px!important;line-height:1.3;margin:0;font-weight:900}
+.guest-reviews-grid .resort-review-initials{display:grid;place-items:center;font-size:15px}
+.detail-page .guest-review-controls button{font-size:28px;line-height:1}
+.summer-resort-review.guest-review:hover{transform:translateY(-4px);box-shadow:inset 2px 3px 5px #fff,inset -3px -4px 8px #123b491c,0 8px 0 #d6dcd5,0 21px 35px #123b492b}
+@media(prefers-reduced-motion:reduce){.summer-resort-review.guest-review:hover{transform:none}}
