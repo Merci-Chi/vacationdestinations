@@ -30,7 +30,7 @@
   const activate = (key) => links.forEach(link => {
     const selected = link.dataset.nav === key;
     link.classList.toggle('nav-active', selected);
-    if (selected) link.setAttribute('aria-current', home ? 'location' : 'page');
+    if (selected) link.setAttribute('aria-current', home && key === 'reviews' ? 'location' : 'page');
     else link.removeAttribute('aria-current');
   });
   const measureHeader = () => {
@@ -40,29 +40,26 @@
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(measureHeader).observe(header);
   window.addEventListener('resize', measureHeader);
   if (home) {
-    const sections = ['destinations','reviews','how-it-works'].map(id => ({id,el:document.getElementById(id==='reviews'?'reviews-section':id)})).filter(x=>x.el);
-    const activeHash = () => ['destinations','reviews','how-it-works'].includes(location.hash.slice(1)) ? location.hash.slice(1) : '';
-    let pinned = activeHash(), lastY = window.scrollY, raf = 0;
-    const sync = () => {
-      raf=0;
-      const y=window.scrollY, marker=header.getBoundingClientRect().bottom+Math.min(100,window.innerHeight*.16);
-      if(pinned){activate(pinned);lastY=y;return}
-      let current='destinations';
-      for(const item of sections) if(item.el.getBoundingClientRect().top<=marker)current=item.id;
-      if(window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-4)current='how-it-works';
-      activate(current);lastY=y;
+    // Keep older shared links working after introducing a dedicated catalog page.
+    if (location.hash === '#destinations') {
+      location.replace('destinations.html');
+      return;
+    }
+    if (location.hash === '#how-it-works') history.replaceState(null, '', location.pathname + location.search);
+    const reviewSection = document.getElementById('reviews-section');
+    const current = () => {
+      const top = header.getBoundingClientRect().bottom + Math.min(100, innerHeight * .16);
+      const rect = reviewSection?.getBoundingClientRect();
+      activate(rect && rect.top <= top && rect.bottom > top ? 'reviews' : 'home');
     };
-    const queue=()=>{if(!raf)raf=requestAnimationFrame(sync)};
-    const release=()=>{pinned='';queue()};
-    for(const event of ['wheel','touchstart','pointerdown','keydown'])window.addEventListener(event,e=>{if(event==='keydown'&&!['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key))return;if(event==='pointerdown'&&header.contains(e.target))return;release()},{passive:true});
-    window.addEventListener('scroll',queue,{passive:true});
-    window.addEventListener('resize',queue);
-    window.addEventListener('hashchange',()=>{pinned=activeHash();queue()});
-    const jump=(key)=>{const target=document.getElementById(key);if(!target)return;setOpen(false);measureHeader();pinned=key;activate(key);if(location.hash!=='#'+key)history.pushState(null,'','#'+key);target.scrollIntoView({block:'start',behavior:'instant'});};
-    links.filter(link=>['destinations','reviews','how-it-works'].includes(link.dataset.nav)).forEach(link=>link.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();jump(link.dataset.nav)}));
-    if(pinned){activate(pinned);window.addEventListener('load',()=>{const id=activeHash();if(id&&pinned===id)jump(id)},{once:true})}else sync();
+    let raf = 0;
+    const queue = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; current(); }); };
+    window.addEventListener('scroll', queue, {passive:true});
+    window.addEventListener('resize', queue);
+    window.addEventListener('hashchange', queue);
+    if (location.hash === '#reviews') activate('reviews'); else current();
   } else {
-    activate(document.body.classList.contains('detail-page')?'destinations':document.body.classList.contains('checkout-body')?'cart':'policies');
+    activate(document.body.classList.contains('detail-page') || document.body.classList.contains('vd-destinations') ? 'destinations' : document.body.classList.contains('checkout-body') ? 'cart' : 'policies');
   }
   if (mobile.addEventListener) mobile.addEventListener('change', onResize);
   else if (mobile.addListener) mobile.addListener(onResize);

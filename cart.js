@@ -155,7 +155,7 @@ function render(){
  for(const id of ids){const p=get(id),row=el('article','vd-cart-row'),img=el('img','vd-cart-img');img.src=p.image;img.alt=p.title;img.loading='lazy';row.append(img);
  const copy=el('div','vd-cart-copy'),title=el('a','vd-cart-title',p.title);title.href=p.detail;copy.append(title,el('p','vd-cart-stay',p.stay));const removeBtn=el('button','vd-cart-remove','Remove');removeBtn.type='button';removeBtn.setAttribute('aria-label','Remove '+p.title);removeBtn.onclick=()=>{remove(id);if(status)status.textContent='Removed '+p.title;render()};copy.append(removeBtn);row.append(copy);
  const controls=el('div','vd-cart-controls'),link=el('a','vd-add-cart','Checkout →');link.href='checkout.html?package='+encodeURIComponent(id);controls.append(el('strong','vd-cart-price',money(p.price)),link);row.append(controls);list.append(row);}
- document.getElementById('vd-cart-total').textContent=money(ids.reduce((sum,id)=>sum+get(id).price,0));const checkout=document.getElementById('vd-cart-checkout');checkout.href=ids.length?'checkout.html?package='+encodeURIComponent(ids[0]):'index.html#destinations';checkout.textContent=ids.length>1?'Checkout first getaway →':'Continue to checkout →';
+ document.getElementById('vd-cart-total').textContent=money(ids.reduce((sum,id)=>sum+get(id).price,0));const checkout=document.getElementById('vd-cart-checkout');checkout.href=ids.length?'checkout.html?package='+encodeURIComponent(ids[0]):'destinations.html';checkout.textContent=ids.length>1?'Checkout first getaway →':'Continue to checkout →';
 }
 render();
 })();
