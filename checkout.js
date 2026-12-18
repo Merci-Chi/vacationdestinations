@@ -3,13 +3,29 @@ const q=new URLSearchParams(location.search);
 const cart=window.VacationCart;
 let slug=(q.get('package')||'').toLowerCase();
 if(!slug){try{const u=new URL(q.get('product')||'');if(['vacationdestinationsfl.com','www.vacationdestinationsfl.com'].includes(u.hostname)&&u.pathname.startsWith('/product/'))slug=u.pathname.split('/').filter(Boolean).pop().toLowerCase()}catch{}}
-if(!slug)slug=cart.items()[0]||'';
-const selected=cart.get(slug);
-const hasPackage=Boolean(selected);
+const slugs=q.get('cart')==='1'?cart.items():[slug||cart.items()[0]].filter(id=>cart.get(id));
+const packages=slugs.map(id=>cart.get(id));
+const hasPackage=packages.length>0;
 document.getElementById('filled').hidden=!hasPackage;
 document.getElementById('empty').hidden=hasPackage;
 if(!hasPackage)return;
-const {title,price,stay,image:cover}=selected;
+const selected=packages[0];
+const {image:cover}=selected;
+const multiple=packages.length>1;
+const title=multiple?packages.length+' vacation packages':selected.title;
+const price=packages.reduce((sum,p)=>sum+p.price,0);
+const stay=multiple?'One payment for all selected getaways':selected.stay;
+if(multiple){
+ const list=document.getElementById('packageBreakdown');
+ list.hidden=false;
+ for(const p of packages){
+  const line=document.createElement('div');line.className='sumline';
+  const name=document.createElement('span');name.textContent=p.title;
+  const amount=document.createElement('strong');amount.textContent=cart.money(p.price);
+  line.append(name,amount);list.append(line);
+ }
+ document.getElementById('sharedGuestNote').hidden=false;
+}
 const money=cart.money;
 document.getElementById('productName').textContent=title;
 document.getElementById('packageDetail').textContent=stay;
@@ -105,7 +121,7 @@ form.addEventListener('submit',e=>{
  details.travel=details.dates_flexible?'Undecided':([details.check_in,details.check_out].filter(Boolean).join(' to ')||'Undecided');
 
  const rows=[
- ['Vacation package',title],['Package price',money(price)],
+ ...packages.map(p=>[p.title,money(p.price)]),['Package total',money(price)],
  ['Primary contact',details.first+' '+details.last],['Email',details.email],['Phone',details.phone],
  ['Mailing address',[details.street,details.apartment,details.city,details.state,details.postal_code,details.country].filter(Boolean).join(', ')],
  ['Requested check-in',details.check_in||'Undecided'],['Expected check-out',details.check_out||'Undecided'],
@@ -117,7 +133,7 @@ form.addEventListener('submit',e=>{
  ['Major credit card',details.major_credit_card==='yes'?'Yes':details.major_credit_card==='no'?'No':'Not provided'],
  ['Special requests',details.notes||'None']
 ];
- savedRequestId=null;
+ document.getElementById('popupTerms').checked=false;
  const markup=rows.map(([k,v])=>'<div class="reviewrow"><span>'+escapeHtml(k)+'</span><strong>'+escapeHtml(v)+'</strong></div>').join('');
  popupRows.innerHTML=markup;
  document.getElementById('reviewContent').innerHTML=markup;
@@ -127,23 +143,22 @@ form.addEventListener('submit',e=>{
 });
 popupClose.addEventListener('click',()=>{closePopup();go(1)});
 popupEdit.addEventListener('click',()=>{closePopup();go(1);form.querySelector('input[name="first"]').focus()});
-const personsCount=kind=>document.querySelectorAll('.traveler-card[data-kind="'+kind+'"]').length;
-const requestEndpoint='https://wfxuxrvygyzonkflpwoq.supabase.co/functions/v1/vd-checkout-submit';
+const personsCount=kind=>details.travelers[kind==='adult'?'adults':'children'].length;
+const requestEndpoint='https://wfxuxrvygyzonkflpwoq.supabase.co/functions/v1/vd-square-checkout';
 const saveStatus=document.getElementById('checkoutSaveStatus');
-let savedRequestId=null;
+let pendingAttempt=null,busy=false;
+const paymentLink=document.getElementById('squarePaymentLink');
+const paymentMode=document.getElementById('squarePaymentMode');
+const paymentReference=document.getElementById('savedRequestId');
+const resultMessage=document.getElementById('paymentMessage');
+const confirmationLink=document.getElementById('paymentStatusLink');
 popupConfirm.addEventListener('click',async()=>{
  const terms=document.getElementById('popupTerms');
+ if(busy)return;
  if(!terms.checked){terms.setCustomValidity('Please accept the package terms to continue.');terms.reportValidity();return}
  terms.setCustomValidity('');
- if(savedRequestId){closePopup();go(3);return}
- popupConfirm.disabled=true;
- popupConfirm.textContent='Saving your request…';
- saveStatus.textContent='';
- try{
-  const response=await fetch(requestEndpoint,{
-   method:'POST',mode:'cors',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({
-    package_slug:slug,package_name:title,package_image:cover,
+ const payload={
+    package_slugs:slugs.slice().sort(),expected_amount_cents:Math.round(price*100),
     first_name:details.first,last_name:details.last,email:details.email,
     phone:details.phone,adults:personsCount('adult'),children:personsCount('child'),
     country:details.country,street_address:details.street,apartment:details.apartment,city:details.city,state:details.state,postal_code:details.postal_code,
@@ -151,32 +166,48 @@ popupConfirm.addEventListener('click',async()=>{
     travelers:details.travelers,marital_status:details.marital_status||null,annual_income:details.annual_income||null,major_credit_card:details.major_credit_card||null,
     preferred_dates:details.travel||'',notes:details.notes||'',
     terms_accepted:true,website:document.getElementById('vdWebsite')?.value||''
-   })
+ };
+ const fingerprint=JSON.stringify(payload);
+ if(!pendingAttempt||pendingAttempt.fingerprint!==fingerprint)pendingAttempt={fingerprint,key:crypto.randomUUID()};
+ busy=true;popupConfirm.disabled=true;popupEdit.disabled=true;popupClose.disabled=true;
+ popupConfirm.textContent='Preparing secure payment…';saveStatus.textContent='';
+ try{
+  const response=await fetch(requestEndpoint,{
+   method:'POST',mode:'cors',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({...payload,action:'create',checkout_key:pendingAttempt.key})
   });
   const result=await response.json().catch(()=>({}));
-  if(!response.ok||!result.ok||!result.request_id)throw new Error(result.error||'Could not save your request. Please try again.');
-  savedRequestId=result.request_id;
-  cart.remove(slug);
-  const requestId=document.getElementById('savedRequestId');
-  if(requestId)requestId.textContent=result.request_id;
+  if(!response.ok||!result.ok||!result.order_id)throw new Error(response.status===404?'Online payment is not configured yet. Your cart is saved; please contact reservations.':result.error||'Could not prepare secure payment. Please try again.');
+  if(result.status==='paid'){location.assign('payment-return.html?order='+encodeURIComponent(result.order_id));return}
+  if(result.amount_cents!==payload.expected_amount_cents)throw new Error('The package price changed. Please return to your cart.');
+  const url=new URL(result.payment_url);
+  if(url.protocol!=='https:')throw new Error('Invalid payment link. Please contact reservations.');
+  paymentLink.href=url.href;
+  paymentLink.textContent='Pay '+money(result.amount_cents/100)+' with Square →';
+  confirmationLink.href='payment-return.html?order='+encodeURIComponent(result.order_id);
+  paymentReference.textContent=result.order_id;
+  paymentMode.hidden=result.environment!=='sandbox';
+  resultMessage.textContent='Your reservation request has been saved. Continue to Square to pay '+money(result.amount_cents/100)+'. Your travel dates and eligibility are still subject to confirmation.';
   closePopup();go(3);
  }catch(error){
-  saveStatus.textContent=error instanceof Error?error.message:'Unable to save the request.';
+  saveStatus.textContent=error instanceof Error?error.message:'Unable to prepare payment. Please try again.';
+  if(error instanceof TypeError)saveStatus.textContent='Online payment is unavailable right now. Your cart is still saved; please retry or contact reservations.';
   saveStatus.setAttribute('role','alert');
  }finally{
-  popupConfirm.disabled=false;
+  busy=false;popupConfirm.disabled=false;popupClose.disabled=false;popupEdit.disabled=false;
   popupConfirm.textContent='Confirm details & continue →';
  }
 });
 document.getElementById('popupTerms').addEventListener('change',e=>e.target.setCustomValidity(''));
-dialog.addEventListener('click',e=>{if(e.target===dialog){closePopup();go(1)}});
+dialog.addEventListener('click',e=>{if(e.target===dialog&&!busy){closePopup();go(1)}});
+dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
 dialog.addEventListener('close',()=>{if(!document.getElementById('guestPanel').hidden)document.querySelectorAll('.step').forEach((el,i)=>el.classList.toggle('active',i===0))});
 document.getElementById('editDetails').addEventListener('click',()=>go(1));
 document.getElementById('continuePayment').addEventListener('click',()=>{
  const terms=document.getElementById('terms');
  if(!terms.checked){terms.focus();terms.setCustomValidity('Please acknowledge the package terms before continuing.');terms.reportValidity();return}
- terms.setCustomValidity('');go(3);
+ terms.setCustomValidity('');document.getElementById('popupTerms').checked=true;if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');popupConfirm.click();
 });
 document.getElementById('terms').addEventListener('change',e=>e.target.setCustomValidity(''));
-document.getElementById('backReview').addEventListener('click',()=>go(1));
+
 })();
