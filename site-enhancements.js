@@ -6,7 +6,7 @@
   const key = 'vd_cookie_consent_v1';
   const dismissedKey = 'vd_consent_dismissed_v1';
   const maxAge = 180 * 24 * 60 * 60 * 1000;
-  let memory = null, dismissed = false, restoreFocus = null;
+  let memory = null, noticeState = '', restoreFocus = null;
   function read() {
     let value = memory;
     try { value = JSON.parse(localStorage.getItem(key) || 'null') || memory; } catch {}
@@ -14,9 +14,19 @@
     return value && typeof value.optional === 'boolean' && Number.isFinite(date) &&
       date <= Date.now() && Date.now() - date < maxAge ? value : null;
   }
-  function wasDismissed() {
-    try { return sessionStorage.getItem(dismissedKey) === '1' || dismissed; } catch { return dismissed; }
+  // Keep an already-visible notice open across page navigation, without treating
+  // a policy link as a dismissal or consent choice. "1" is the legacy close marker.
+  function getNoticeState() {
+    try { return sessionStorage.getItem(dismissedKey) || ''; } catch { return noticeState; }
   }
+  function setNoticeState(state) {
+    noticeState = state;
+    try {
+      if (state) sessionStorage.setItem(dismissedKey, state);
+      else sessionStorage.removeItem(dismissedKey);
+    } catch {}
+  }
+  const wasDismissed = () => getNoticeState() === '1';
   const popup = document.createElement('aside');
   popup.id = 'vd-consent';
   popup.className = 'vd-consent';
@@ -50,6 +60,7 @@
   function open(toSettings = false, trigger = null) {
     restoreFocus = trigger;
     popup.hidden = false;
+    setNoticeState('open');
     setSettings(toSettings);
     updateOffset();
     if (trigger) popup.querySelector('[data-vd-close]').focus();
@@ -57,10 +68,7 @@
   function close(dismiss = true) {
     popup.hidden = true;
     setSettings(false);
-    if (dismiss) {
-      dismissed = true;
-      try { sessionStorage.setItem(dismissedKey, '1'); } catch {}
-    }
+    if (dismiss) setNoticeState('1');
     updateOffset();
     if (restoreFocus?.isConnected) restoreFocus.focus({preventScroll:true});
     restoreFocus = null;
@@ -71,8 +79,7 @@
   function select(optional) {
     memory = {optional:Boolean(optional), updatedAt:new Date().toISOString()};
     try { localStorage.setItem(key, JSON.stringify(memory)); } catch {}
-    dismissed = false;
-    try { sessionStorage.removeItem(dismissedKey); } catch {}
+    setNoticeState('');
     apply();
     close(false);
   }
@@ -81,19 +88,29 @@
   popup.querySelector('[data-vd-decline]').addEventListener('click', () => select(false));
   popup.querySelector('[data-vd-accept]').addEventListener('click', () => select(true));
   popup.querySelector('[data-vd-save]').addEventListener('click', () => select(toggle.checked));
-  popup.querySelector('.vd-consent-policy').addEventListener('click', () => close());
   settingsToggle.addEventListener('click', () => setSettings(settings.hidden));
   popup.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   document.querySelectorAll('[data-vd-open-settings]').forEach(link => link.addEventListener('click', e => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault(); open(true, link);
   }));
-  window.addEventListener('storage', e => { if (e.key === key || e.key === null) { memory = null; if (read()) close(false); apply(); } });
-  window.addEventListener('pageshow', () => { if (read()) close(false); });
+  window.addEventListener('storage', e => {
+    if (e.key !== key && e.key !== null) return;
+    memory = null;
+    if (read()) { setNoticeState(''); close(false); }
+    apply();
+  });
+  window.addEventListener('pageshow', () => {
+    // Sync browser back/forward navigation with the current tab's notice state.
+    if (getNoticeState() === 'open') {
+      if (popup.hidden) open();
+    } else if (read() || wasDismissed()) close(false);
+  });
   window.addEventListener('resize', updateOffset);
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(updateOffset).observe(popup);
   apply();
-  if (!read() && !wasDismissed()) setTimeout(() => { if (!read() && !wasDismissed() && popup.hidden) open(); }, 3000);
+  if (getNoticeState() === 'open') open();
+  else if (!read() && !wasDismissed()) setTimeout(() => { if (!read() && !wasDismissed() && popup.hidden) open(); }, 3000);
 
   const top = document.createElement('button');
   top.type = 'button';
