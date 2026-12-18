@@ -1,4 +1,4 @@
-(()=>{
+(async ()=>{
  document.querySelectorAll('.summer-resort-reviews').forEach((row,rowIndex)=>{
   row.classList.add('guest-reviews-grid');row.id='resort-review-row-'+rowIndex;row.tabIndex=0;row.setAttribute('role','region');row.setAttribute('aria-label','Resort guest reviews');
   row.querySelectorAll('.summer-resort-review').forEach(card=>{
@@ -19,6 +19,7 @@
   });row.before(controls);
  });
 
+ await window.VDGallerySync;
  const gallery=document.querySelector('.summer-gallery-all'),dialog=document.querySelector('.summer-lightbox');
  if(!gallery||!dialog)return;
  const photos=[...gallery.querySelectorAll('[data-photo-index]')];
@@ -81,3 +82,4 @@
  dialog.addEventListener('click',event=>{if(event.target===dialog){const box=dialog.getBoundingClientRect();if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)dialog.close();}});
  dialog.addEventListener('close',()=>trigger?.focus());
 })();
+
