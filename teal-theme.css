@@ -622,3 +622,29 @@ body .reference-grid>.reference-card.reference-card .tile-price:hover {
 html.vd-paper-loading body .reference-grid>.reference-card.reference-card .tile-body::before{opacity:0!important;transition:opacity .55s ease-out!important;}
 html.vd-paper-loading.vd-paper-ready body .reference-grid>.reference-card.reference-card .tile-body::before{opacity:.72!important;}
 @media(prefers-reduced-motion:reduce){html.vd-paper-loading body .reference-grid>.reference-card.reference-card .tile-body::before{transition:none!important;}}
+
+/* Home spotlight: two portrait cards and three compact horizontal cards. */
+@media(min-width:1100px){
+body.vd-home .reference-grid.vd-spotlight-grid{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.12fr)!important;grid-template-rows:repeat(3,minmax(160px,auto));gap:18px!important;align-items:stretch!important;}
+body.vd-home .vd-spotlight-grid>.reference-card{min-width:0!important;width:auto!important;max-width:none!important;margin:0!important;}
+body.vd-home .vd-spotlight-grid>.reference-card:nth-child(1){grid-area:1/1/4/2;}
+body.vd-home .vd-spotlight-grid>.reference-card:nth-child(2){grid-area:1/2/4/3;}
+body.vd-home .vd-spotlight-grid>.reference-card:nth-child(-n+2){display:flex!important;flex-direction:column!important;}
+body.vd-home .vd-spotlight-grid>.reference-card:nth-child(-n+2) .tile-photo{flex:1 1 300px!important;height:auto!important;min-height:300px!important;}
+body.vd-home .vd-spotlight-grid>.reference-card:nth-child(-n+2) .tile-photo img{height:100%!important;width:100%!important;object-fit:cover!important;}
+body.vd-home .vd-spotlight-grid>.reference-card:nth-child(n+3){grid-column:3;display:grid!important;grid-template-columns:36% minmax(0,1fr);grid-template-rows:1fr;position:relative!important;overflow:hidden!important;}
+body.vd-home .vd-spotlight-grid>.reference-card:nth-child(n+3) .tile-photo{grid-area:1/1;height:100%!important;min-height:160px!important;width:100%!important;}
+body.vd-home .vd-spotlight-grid>.reference-card:nth-child(n+3) .tile-photo img{width:100%!important;height:100%!important;object-fit:cover!important;}
+body.vd-home .vd-spotlight-grid>.reference-card:nth-child(n+3) .tile-body{grid-area:1/2;display:flex!important;flex-direction:column!important;justify-content:center!important;margin:0!important;padding:12px!important;min-height:0!important;mask:none!important;-webkit-mask:none!important;}
+body.vd-home .vd-spotlight-grid>.reference-card:nth-child(n+3) .tile-body::after{display:none!important;}
+body.vd-home .vd-spotlight-grid>.reference-card:nth-child(n+3) .tile-copy h3{font-size:clamp(20px,2vw,30px)!important;line-height:1.1!important;}
+body.vd-home .vd-spotlight-grid>.reference-card:nth-child(n+3) .tile-subhead{font-size:11px!important;}
+body.vd-home .vd-spotlight-grid>.reference-card:nth-child(n+3) .tile-lower{display:flex!important;flex-wrap:wrap!important;gap:5px!important;margin-top:6px!important;}
+body.vd-home .vd-spotlight-grid>.reference-card:nth-child(n+3) .tile-info{font-size:11px!important;}
+body.vd-home .vd-spotlight-grid>.reference-card:nth-child(n+3) .tile-button,body.vd-home .vd-spotlight-grid>.reference-card:nth-child(n+3) .vd-add-cart{font-size:12px!important;padding:6px 9px!important;min-height:30px!important;}
+body.vd-home .vd-spotlight-grid>.reference-card:nth-child(n+3) .tile-price{top:8px!important;left:8px!important;right:auto!important;bottom:auto!important;width:auto!important;min-width:0!important;max-width:calc(36% - 16px)!important;min-height:0!important;padding:5px 7px!important;}
+body.vd-home .vd-spotlight-grid>.reference-card:nth-child(n+3) .tile-price strong{font-size:22px!important;}
+body.vd-home .vd-spotlight-grid>.reference-card:nth-child(n+3) .tile-price span{font-size:8px!important;}
+body.vd-home .vd-spotlight-grid>.reference-card:nth-child(n+3) .tile-location{display:none!important;}
+}
+@media(min-width:761px) and (max-width:1099px){body.vd-home .reference-grid.vd-spotlight-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important;}body.vd-home .vd-spotlight-grid>.reference-card:nth-child(-n+2){grid-column:span 3;}body.vd-home .vd-spotlight-grid>.reference-card:nth-child(n+3){grid-column:span 2;}}
