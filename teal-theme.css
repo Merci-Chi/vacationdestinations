@@ -663,3 +663,28 @@ body.vd-home .reference-grid.vd-spotlight-grid>.reference-card.reference-card:nt
 body.vd-home .reference-grid.vd-spotlight-grid>.reference-card.reference-card:nth-child(n+3) .tile-photo{aspect-ratio:auto!important;min-height:0!important;}
 }
 body.vd-home .guest-reviews{margin-top:clamp(24px,4vw,60px)!important;}
+
+/* Portrait spotlights: the paper begins near the middle, with room for every action. */
+@media (min-width:1100px) {
+  body.vd-home .reference-grid.vd-spotlight-grid>.reference-card.reference-card:nth-child(-n+2) {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(160px,1fr) minmax(min-content,1fr);
+  }
+  body.vd-home .reference-grid.vd-spotlight-grid>.reference-card.reference-card:nth-child(-n+2) .tile-photo {
+    grid-area:1/1;
+    height:100%!important;
+    min-height:160px!important;
+    aspect-ratio:auto!important;
+  }
+  body.vd-home .reference-grid.vd-spotlight-grid>.reference-card.reference-card:nth-child(-n+2) .tile-photo>img {
+    position:absolute!important;inset:0!important;
+  }
+  body.vd-home .reference-grid.vd-spotlight-grid>.reference-card.reference-card:nth-child(-n+2) .tile-body {
+    grid-area:2/1;
+    align-self:stretch;
+    min-height:min-content!important;
+    justify-content:space-between!important;
+    gap:10px!important;
+  }
+}
