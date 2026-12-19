@@ -117,7 +117,7 @@ const catalog=Object.freeze({
   "pkg-virginia-beach": {
     "title": "Myrtle Beach",
     "price": 99,
-    "stay": "4 days · 3 nights · 4 guests · 2 adults, 2 children",
+    "stay": "4 days · 3 nights · Studio",
     "image": "images/packages/virginia/photo-01.webp",
     "detail": "details/myrtle.html",
     "variant": ""
