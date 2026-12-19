@@ -648,3 +648,18 @@ body.vd-home .vd-spotlight-grid>.reference-card:nth-child(n+3) .tile-price span{
 body.vd-home .vd-spotlight-grid>.reference-card:nth-child(n+3) .tile-location{display:none!important;}
 }
 @media(min-width:761px) and (max-width:1099px){body.vd-home .reference-grid.vd-spotlight-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important;}body.vd-home .vd-spotlight-grid>.reference-card:nth-child(-n+2){grid-column:span 3;}body.vd-home .vd-spotlight-grid>.reference-card:nth-child(n+3){grid-column:span 2;}}
+
+/* Let spotlight content determine its height; never shrink the action area. */
+body.vd-home .reference-grid.vd-spotlight-grid>.reference-card.reference-card{height:auto!important;max-height:none!important;min-height:0!important;}
+body.vd-home .reference-grid.vd-spotlight-grid>.reference-card.reference-card .tile-body>*{flex-shrink:0!important;}
+body.vd-home .reference-grid.vd-spotlight-grid>.reference-card.reference-card .tile-body{height:auto!important;max-height:none!important;padding-bottom:18px!important;}
+body.vd-home .reference-grid.vd-spotlight-grid .tile-lower{flex-wrap:wrap!important;}
+body.vd-home .reference-grid.vd-spotlight-grid .vd-add-options{flex-wrap:wrap!important;}
+@media(min-width:1100px){
+body.vd-home .reference-grid.vd-spotlight-grid{grid-template-rows:repeat(3,minmax(190px,auto))!important;}
+body.vd-home .reference-grid.vd-spotlight-grid>.reference-card.reference-card:nth-child(-n+2) .tile-body{flex:0 0 auto!important;min-height:0!important;padding-top:calc(18px + var(--vd-wave-height))!important;}
+body.vd-home .reference-grid.vd-spotlight-grid>.reference-card.reference-card:nth-child(-n+2) .tile-photo{flex:1 1 260px!important;min-height:260px!important;aspect-ratio:auto!important;}
+body.vd-home .reference-grid.vd-spotlight-grid>.reference-card.reference-card:nth-child(n+3) .tile-body{padding:14px!important;gap:8px!important;min-height:max-content!important;}
+body.vd-home .reference-grid.vd-spotlight-grid>.reference-card.reference-card:nth-child(n+3) .tile-photo{aspect-ratio:auto!important;min-height:0!important;}
+}
+body.vd-home .guest-reviews{margin-top:clamp(24px,4vw,60px)!important;}
