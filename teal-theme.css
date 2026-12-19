@@ -617,3 +617,8 @@ body .reference-grid>.reference-card.reference-card .tile-price:hover {
   border-radius:10px!important;
   box-shadow:none!important;text-shadow:none!important;transform:none!important;filter:none!important;
 }
+
+/* Reveal paper only after its texture is decoded. */
+html.vd-paper-loading body .reference-grid>.reference-card.reference-card .tile-body::before{opacity:0!important;transition:opacity .55s ease-out!important;}
+html.vd-paper-loading.vd-paper-ready body .reference-grid>.reference-card.reference-card .tile-body::before{opacity:.72!important;}
+@media(prefers-reduced-motion:reduce){html.vd-paper-loading body .reference-grid>.reference-card.reference-card .tile-body::before{transition:none!important;}}
