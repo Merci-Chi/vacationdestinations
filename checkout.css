@@ -202,3 +202,12 @@
 .header .brand .header-logo{width:40%;height:auto;object-fit:contain;flex:0 0 40%}
 .header .brand .header-wordmark{width:60%;height:auto;object-fit:contain;flex:0 0 60%}
 @media(max-width:600px){.header .brand{width:150px}}
+
+/* Guest-field validation and clear review feedback. */
+.checkout-page .formgrid [hidden]{display:none!important}
+.checkout-page .formgrid [aria-invalid="true"]{border-color:#b94136;box-shadow:0 0 0 2px #b941361a}
+.checkout-page .guest-field-error{color:#9e3028;font-size:12px;font-weight:700;line-height:1.45}
+.checkout-page .guest-validation{margin:18px 0 8px;padding:12px 15px;border:1px solid #e7b4ad;border-radius:9px;background:#fff2ee;color:#962d25;font-size:14px;line-height:1.5;font-weight:700}
+.checkout-page .guest-validation[hidden]{display:none!important}
+.checkout-page input,.checkout-page select,.checkout-page textarea{scroll-margin-top:150px}
+.checkout-page #reviewSaveStatus:empty{display:none}

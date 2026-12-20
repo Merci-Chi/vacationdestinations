@@ -1,3 +1,4 @@
+import {statesFor,cleanSpace,formatWords,formatNotes,validName,emailValue,validEmail,digitsOnly,integer,formatPhone,validPhone,postalValue,validPostal,validDate,ageFromDob} from './guest-format.js?v=20261220-1';
 (async()=>{'use strict';
 const q=new URLSearchParams(location.search);
 const cart=window.VacationCart;
@@ -41,6 +42,57 @@ photoEl.alt=title+' vacation package';
 photoEl.onerror=()=>{photoEl.hidden=true;photoFallback.hidden=false};
 photoEl.src=cover;
 let details={};const form=document.getElementById('detailsForm');
+const countryField=form.elements.namedItem('country'),stateSelect=document.getElementById('stateSelect'),otherState=document.getElementById('otherState'),phoneField=form.elements.namedItem('phone'),postalField=form.elements.namedItem('postal_code');
+const guestError=document.getElementById('guestValidation');
+function configureCountry(){
+ const country=countryField.value,states=statesFor(country),previous=stateSelect.value||otherState.value;
+ stateSelect.replaceChildren(new Option(country==='Canada'?'Select a province or territory':'Select a state',''));
+ for(const name of states)stateSelect.add(new Option(name,name));
+ if(states.includes(previous))stateSelect.value=previous;
+ stateSelect.hidden=!states.length;stateSelect.disabled=!states.length;stateSelect.required=!!states.length;
+ otherState.hidden=!!states.length;otherState.disabled=!!states.length;otherState.required=!states.length;
+ if(!states.length&&previous)otherState.value=previous;
+ phoneField.maxLength=states.length?15:16;phoneField.placeholder=states.length?'+1(000)000-0000':'+12345678900';
+ document.getElementById('phoneHelp').textContent=states.length?'10-digit US or Canadian phone number.':'Enter the international country code and number.';
+ postalField.inputMode=country==='United States'?'numeric':'text';
+ postalField.maxLength=country==='United States'?5:country==='Canada'?7:20;
+ postalField.placeholder=country==='United States'?'00000':country==='Canada'?'A1A 1A1':'Postal code';
+ phoneField.value=formatPhone(phoneField.value,country);
+ postalField.value=postalValue(postalField.value,country);
+ for(const field of [stateSelect,otherState,phoneField,postalField])clearError(field);
+}
+function clearError(field){
+ field.setCustomValidity('');field.removeAttribute('aria-invalid');
+ field.closest('label')?.querySelector('.guest-field-error')?.remove();
+}
+function labelFor(field){return field.closest('label')?.querySelector('.field-label')?.textContent.replace(/\s*\*\s*|\(optional\)/g,'').trim()||'Field'}
+function fieldError(field,msg){
+ field.setCustomValidity(msg);field.setAttribute('aria-invalid','true');
+ const label=field.closest('label');if(label){let item=label.querySelector('.guest-field-error');if(!item){item=document.createElement('small');item.className='guest-field-error';label.append(item)}item.textContent=msg}
+}
+function displayInvalid(fields){
+ const first=fields[0];if(!first)return;
+ guestError.hidden=false;guestError.textContent='Please review '+(fields.length===1?'this field: ':fields.length+' fields: ')+fields.map(labelFor).filter((name,i,a)=>a.indexOf(name)===i).join(', ')+'.';
+ first.focus({preventScroll:true});first.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function normalizedField(field){
+ if(field.matches('[name="first"],[name="last"],[name="street"],[name="city"],#otherState,[data-field="name"]'))field.value=formatWords(field.value);
+ else if(field.name==='apartment')field.value=cleanSpace(field.value).toUpperCase();
+ else if(field.name==='notes')field.value=formatNotes(field.value);
+ else if(field.name==='email')field.value=emailValue(field.value);
+ else if(field.name==='phone')field.value=formatPhone(field.value,countryField.value);
+ else if(field.name==='postal_code')field.value=postalValue(field.value,countryField.value);
+ else if(field.name==='total_nights'||field.matches('[data-kind="child"] [data-field="age"]'))field.value=digitsOnly(field.value).slice(0,field.name==='total_nights'?3:2);
+}
+form.addEventListener('input',e=>{
+ const field=e.target;if(!field.matches('input,select,textarea'))return;
+ if(field.name==='phone'||field.name==='postal_code'||field.name==='total_nights'||field.matches('[data-kind="child"] [data-field="age"]'))normalizedField(field);
+ clearError(field);
+ if(!form.querySelector('[aria-invalid="true"]'))guestError.hidden=true;
+});
+form.addEventListener('focusout',e=>{if(e.target.matches('input,textarea'))normalizedField(e.target)});
+countryField.addEventListener('change',configureCountry);configureCountry();
+
 
 // Dynamic traveler and date management
 const adultContainer=document.getElementById('adultTravelers');
@@ -53,18 +105,20 @@ function adultCard(){
  card.dataset.kind='adult';
  card.innerHTML='<legend>Adult traveler <span class="traveler-index"></span></legend>'+
  '<button class="remove-traveler" type="button" aria-label="Remove traveler">Remove</button>'+
- '<div class="formgrid"><label><span class="field-label">Full name <span class="required">*</span></span><input data-field="name" autocomplete="off" maxlength="160" required placeholder="First and last name"></label>'+
+ '<div class="formgrid"><label><span class="field-label">Full name <span class="required">*</span></span><input data-field="name" autocapitalize="words" autocomplete="off" maxlength="160" required placeholder="First and last name"></label>'+
  '<label><span class="field-label">Date of birth <span class="required">*</span></span><input data-field="dob" type="date" required></label>'+
- '<label><span class="field-label">Age</span><input data-field="age" type="number" min="18" max="120" readonly placeholder="Calculated from birth date"></label></div>';
+ '<label><span class="field-label">Age</span><input data-field="age" type="text" inputmode="numeric" readonly placeholder="Calculated from birth date"></label></div>';
  card.querySelector('.remove-traveler').addEventListener('click',()=>{card.remove();renumber();syncTravelers()});
- card.querySelector('[data-field="dob"]').addEventListener('change',()=>{const dob=card.querySelector('[data-field="dob"]').value;const now=new Date();const birth=new Date(dob+'T12:00:00');if(!dob||Number.isNaN(birth.getTime()))return;let age=now.getFullYear()-birth.getFullYear();if(now.getMonth()<birth.getMonth()||(now.getMonth()===birth.getMonth()&&now.getDate()<birth.getDate()))age--;card.querySelector('[data-field="age"]').value=age>=0?age:''});
+ const dobField=card.querySelector('[data-field="dob"]');
+ const refreshAge=()=>{const age=ageFromDob(dobField.value);card.querySelector('[data-field="age"]').value=age!==null&&age>=0&&age<=120?String(age):'';};
+ dobField.addEventListener('input',refreshAge);dobField.addEventListener('change',refreshAge);
  adultContainer.append(card);renumber();syncTravelers();
 }
 function childCard(){
  const card=document.createElement('fieldset');card.className='traveler-card';card.dataset.kind='child';
  card.innerHTML='<legend>Child <span class="traveler-index"></span></legend><button class="remove-traveler" type="button">Remove</button>'+
- '<div class="formgrid"><label><span class="field-label">Age <span class="required">*</span></span><input data-field="age" type="number" min="0" max="17" required placeholder="Age at travel"></label>'+
- '<label><span class="field-label">Name <span class="optional">(optional)</span></span><input data-field="name" maxlength="160" placeholder="Child’s name"></label></div>';
+ '<div class="formgrid"><label><span class="field-label">Age <span class="required">*</span></span><input data-field="age" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]*" required placeholder="Age at travel"></label>'+
+ '<label><span class="field-label">Name <span class="optional">(optional)</span></span><input data-field="name" autocapitalize="words" maxlength="160" placeholder="Child’s name"></label></div>';
  card.querySelector('.remove-traveler').addEventListener('click',()=>{card.remove();renumber();syncTravelers()});
  childContainer.append(card);renumber();syncTravelers();
 }
@@ -83,14 +137,43 @@ const inDate=form.elements.namedItem('check_in'),outDate=form.elements.namedItem
 function reconcileDates(){
  const flexible=travelFlexible.checked;
  for(const f of [inDate,outDate,nightField]){f.disabled=flexible;if(flexible)f.value=''}
+ nightField.readOnly=!flexible&&!!inDate.value&&!!outDate.value;
  if(!flexible&&inDate.value&&outDate.value){
   const start=Date.parse(inDate.value+'T12:00:00'),end=Date.parse(outDate.value+'T12:00:00');
   const days=Math.round((end-start)/86400000);
   nightField.value=days>0?String(days):'';
-  outDate.setCustomValidity(days<=0?'Check-out must be after check-in.':'');
+  outDate.setCustomValidity(days<=0?'Check-out must be after check-in.':days>365?'Travel dates cannot exceed 365 nights.':'');
  }else outDate.setCustomValidity('');
 }
 [inDate,outDate,travelFlexible].forEach(f=>f.addEventListener('change',reconcileDates));
+[inDate,outDate,travelFlexible].forEach(f=>f.addEventListener('input',reconcileDates));
+function validateGuest(){
+ const fields=[...form.querySelectorAll('input,select,textarea')].filter(f=>!f.disabled&&!f.hidden);
+ for(const field of fields){normalizedField(field);clearError(field)}
+ reconcileDates();
+ const invalid=[];
+ for(const field of fields){
+  if(field.disabled||field.readOnly||field.type==='checkbox')continue;
+  let msg='';
+  const value=field.value.trim(),country=countryField.value;
+  if(field.required&&!value)msg='This field is required.';
+  else if(value){
+   if(field.matches('[name="first"],[name="last"],[data-field="name"]')&&!validName(value))msg='Use letters, spaces, hyphens or apostrophes for names.';
+   else if(field.name==='email'&&!validEmail(value))msg='Enter a valid email address, such as name@example.com.';
+   else if(field.name==='phone'&&!validPhone(value,country))msg=statesFor(country).length?'Enter a complete 10-digit phone number.':'Enter a valid international number with country code.';
+   else if(field.name==='postal_code'&&!validPostal(value,country))msg=country==='United States'?'Enter a 5-digit ZIP code.':country==='Canada'?'Enter a valid Canadian postal code.':'Enter a valid postal code.';
+   else if(field===stateSelect&&!statesFor(country).includes(value))msg='Choose a state or province.';
+   else if(field.matches('[data-kind="adult"] [data-field="dob"]')){const age=ageFromDob(value);if(age===null||age<18||age>120)msg='Adult travelers must be 18 to 120 years old.';else field.closest('fieldset').querySelector('[data-field="age"]').value=String(age);}
+   else if(field.matches('[data-kind="child"] [data-field="age"]')&&integer(value,0,17)===null)msg='Enter a child age from 0 to 17.';
+   else if(field.name==='total_nights'&&integer(value,1,365)===null)msg='Enter a whole number from 1 to 365.';
+   else if(!field.checkValidity())msg=field.validationMessage||'Check this field.';
+  }
+  if(msg){fieldError(field,msg);invalid.push(field)}
+ }
+ if(outDate.validationMessage&&!outDate.disabled&&!invalid.includes(outDate)){fieldError(outDate,outDate.validationMessage);invalid.push(outDate)}
+ if(invalid.length){displayInvalid(invalid);return false;}
+ guestError.hidden=true;return true;
+}
 function getTravelerDetails(){
  const adults=[...adultContainer.children].map(c=>({name:c.querySelector('[data-field="name"]').value.trim(),date_of_birth:c.querySelector('[data-field="dob"]').value,age:Number(c.querySelector('[data-field="age"]').value)}));
  const children=[...childContainer.children].map(c=>({name:c.querySelector('[data-field="name"]').value.trim(),age:Number(c.querySelector('[data-field="age"]').value)}));
@@ -115,10 +198,9 @@ function closePopup(){
 }
 form.addEventListener('submit',e=>{
  e.preventDefault();
- if(!form.reportValidity())return;
+ if(!validateGuest())return;
  details=Object.fromEntries(new FormData(form).entries());
  const persons=getTravelerDetails();
- if(!persons.adults.length||persons.adults.some(p=>!p.name||!p.date_of_birth||!Number.isInteger(p.age)||p.age<18)){form.reportValidity();return}
  details.travelers=persons;
  details.adults=String(persons.adults.length);
  details.children=String(persons.children.length);
@@ -141,15 +223,16 @@ form.addEventListener('submit',e=>{
  const markup=rows.map(([k,v])=>'<div class="reviewrow"><span>'+escapeHtml(k)+'</span><strong>'+escapeHtml(v)+'</strong></div>').join('');
  popupRows.innerHTML=markup;
  document.getElementById('reviewContent').innerHTML=markup;
- document.querySelectorAll('.step').forEach((el,i)=>el.classList.toggle('active',i===1));
- if(typeof dialog.showModal==='function')dialog.showModal();
- else dialog.setAttribute('open','');
+ go(2);
+ if(typeof dialog.showModal==='function'){try{if(!dialog.open)dialog.showModal()}catch{/* The in-page review remains usable. */}}
 });
 popupClose.addEventListener('click',()=>{closePopup();go(1)});
 popupEdit.addEventListener('click',()=>{closePopup();go(1);form.querySelector('input[name="first"]').focus()});
 const personsCount=kind=>details.travelers[kind==='adult'?'adults':'children'].length;
 const requestEndpoint='https://wfxuxrvygyzonkflpwoq.supabase.co/functions/v1/vd-square-checkout';
-const saveStatus=document.getElementById('checkoutSaveStatus');
+const saveStatus=document.getElementById('checkoutSaveStatus'),reviewStatus=document.getElementById('reviewSaveStatus');
+function checkoutStatus(message){saveStatus.textContent=message;reviewStatus.textContent=message;}
+function secureUUID(){if(typeof globalThis.crypto?.randomUUID==='function')return crypto.randomUUID();if(!globalThis.isSecureContext||!globalThis.crypto?.getRandomValues)throw Error('Open the HTTPS version of checkout to continue securely.');const bytes=crypto.getRandomValues(new Uint8Array(16));bytes[6]=bytes[6]&15|64;bytes[8]=bytes[8]&63|128;const hex=Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');return hex.slice(0,8)+'-'+hex.slice(8,12)+'-'+hex.slice(12,16)+'-'+hex.slice(16,20)+'-'+hex.slice(20);}
 let pendingAttempt=null,busy=false,prepared=null,retryKey=null;
 const storageKey='vd_checkout_session:'+slugs.slice().sort().join(',');
 const storedSession=()=>{try{return JSON.parse(localStorage.getItem(storageKey)||'null')}catch{return null}};
@@ -171,8 +254,7 @@ function showPayment(result){
 function showPaid(){location.assign('payment-return.html?order='+encodeURIComponent(prepared.id))}
 paymentLink.addEventListener('click',async e=>{
  e.preventDefault();if(busy||!prepared)return;busy=true;paymentLink.setAttribute('aria-disabled','true');paymentLink.textContent='Checking previous checkout…';
- retryKey=retryKey||crypto.randomUUID();
- try{const r=await requestPayment({action:'renew',order_id:prepared.id,checkout_key:prepared.key,attempt_key:retryKey});
+ try{retryKey=retryKey||secureUUID();const r=await requestPayment({action:'renew',order_id:prepared.id,checkout_key:prepared.key,attempt_key:retryKey});
  if(r.status==='paid'){showPaid();return}
  if(r.amount_cents!==prepared.amount||!r.payment_url)throw Error('Could not confirm the checkout amount.');
  const url=squareURL(r.payment_url);retryKey=null;location.assign(url);
@@ -203,10 +285,10 @@ popupConfirm.addEventListener('click',async()=>{
     terms_accepted:true,website:document.getElementById('vdWebsite')?.value||''
  };
  const fingerprint=JSON.stringify(payload);
- if(!pendingAttempt||pendingAttempt.fingerprint!==fingerprint)pendingAttempt={fingerprint,key:crypto.randomUUID()};
  busy=true;popupConfirm.disabled=true;popupEdit.disabled=true;popupClose.disabled=true;
- popupConfirm.textContent='Preparing secure payment…';saveStatus.textContent='';
+ popupConfirm.textContent='Preparing secure payment…';checkoutStatus('');
  try{
+  if(!pendingAttempt||pendingAttempt.fingerprint!==fingerprint)pendingAttempt={fingerprint,key:secureUUID()};
   const prior=storedSession();
   if(prior?.id&&prior?.key){prepared=prior;const state=await requestPayment({action:'status',order_id:prior.id});if(state.status==='paid'){showPaid();return}showPayment(state);closePopup();return}
   const result=await requestPayment({...payload,action:'create',checkout_key:pendingAttempt.key});
@@ -214,8 +296,7 @@ popupConfirm.addEventListener('click',async()=>{
   prepared={id:result.order_id,key:pendingAttempt.key,amount:result.amount_cents,environment:result.environment};storeSession(prepared);
   if(result.status==='paid'){showPaid();return}showPayment(result);closePopup();
  }catch(error){
-  saveStatus.textContent=error instanceof Error?error.message:'Unable to prepare payment. Please try again.';
-  if(error instanceof TypeError)saveStatus.textContent='Online payment is unavailable right now. Your cart is still saved; please retry or contact reservations.';
+  checkoutStatus(error instanceof TypeError?'Online payment is unavailable right now. Your cart is still saved; please retry or contact reservations.':error instanceof Error?error.message:'Unable to prepare payment. Please try again.');
   saveStatus.setAttribute('role','alert');
  }finally{
   busy=false;popupConfirm.disabled=false;popupClose.disabled=false;popupEdit.disabled=false;
@@ -224,13 +305,13 @@ popupConfirm.addEventListener('click',async()=>{
 });
 document.getElementById('popupTerms').addEventListener('change',e=>e.target.setCustomValidity(''));
 dialog.addEventListener('click',e=>{if(e.target===dialog&&!busy){closePopup();go(1)}});
-dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
+dialog.addEventListener('cancel',e=>{e.preventDefault();if(!busy){closePopup();go(1)}});
 dialog.addEventListener('close',()=>{if(!document.getElementById('guestPanel').hidden)document.querySelectorAll('.step').forEach((el,i)=>el.classList.toggle('active',i===0))});
 document.getElementById('editDetails').addEventListener('click',()=>go(1));
 document.getElementById('continuePayment').addEventListener('click',()=>{
  const terms=document.getElementById('terms');
  if(!terms.checked){terms.focus();terms.setCustomValidity('Please acknowledge the package terms before continuing.');terms.reportValidity();return}
- terms.setCustomValidity('');document.getElementById('popupTerms').checked=true;if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');popupConfirm.click();
+ terms.setCustomValidity('');document.getElementById('popupTerms').checked=true;popupConfirm.click();
 });
 document.getElementById('terms').addEventListener('change',e=>e.target.setCustomValidity(''));
 
