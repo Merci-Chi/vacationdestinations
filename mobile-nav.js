@@ -10,6 +10,15 @@
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
   };
+  // The cart remains directly reachable when the mobile menu is closed.
+  const cartLink = nav.querySelector('[data-nav="cart"]');
+  let mobileCart = null;
+  if (cartLink) {
+    mobileCart = cartLink.cloneNode(true);
+    mobileCart.className = 'vd-mobile-cart';
+    mobileCart.removeAttribute('data-nav');
+    header.insertBefore(mobileCart, toggle);
+  }
   header.classList.add('vd-menu-ready');
   setOpen(false);
   toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
@@ -32,6 +41,10 @@
     link.classList.toggle('nav-active', selected);
     if (selected) link.setAttribute('aria-current', home && key === 'reviews' ? 'location' : 'page');
     else link.removeAttribute('aria-current');
+    if (link === cartLink && mobileCart) {
+      if (selected) mobileCart.setAttribute('aria-current', 'page');
+      else mobileCart.removeAttribute('aria-current');
+    }
   });
   const measureHeader = () => {
     if (!header.classList.contains('vd-menu-open')) document.documentElement.style.setProperty('--vd-header-height', header.getBoundingClientRect().height+'px');
