@@ -146,12 +146,42 @@ popupEdit.addEventListener('click',()=>{closePopup();go(1);form.querySelector('i
 const personsCount=kind=>details.travelers[kind==='adult'?'adults':'children'].length;
 const requestEndpoint='https://wfxuxrvygyzonkflpwoq.supabase.co/functions/v1/vd-square-checkout';
 const saveStatus=document.getElementById('checkoutSaveStatus');
-let pendingAttempt=null,busy=false;
+let pendingAttempt=null,busy=false,prepared=null,retryKey=null;
+const storageKey='vd_checkout_session:'+slugs.slice().sort().join(',');
+const storedSession=()=>{try{return JSON.parse(localStorage.getItem(storageKey)||'null')}catch{return null}};
+function storeSession(value){try{localStorage.setItem(storageKey,JSON.stringify(value))}catch{}}
+async function requestPayment(body){const response=await fetch(requestEndpoint,{method:'POST',mode:'cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const r=await response.json().catch(()=>({}));if(!response.ok||!r.ok)throw Error(r.error||'Unable to verify checkout. Please try again.');return r;}
+function squareURL(value){const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password||!['square.link','square.site','squareup.com','squareupsandbox.com'].some(h=>u.hostname===h||u.hostname.endsWith('.'+h)))throw Error('Invalid Square checkout link.');return u.href;}
 const paymentLink=document.getElementById('squarePaymentLink');
 const paymentMode=document.getElementById('squarePaymentMode');
 const paymentReference=document.getElementById('savedRequestId');
 const resultMessage=document.getElementById('paymentMessage');
 const confirmationLink=document.getElementById('paymentStatusLink');
+function showPayment(result){
+ paymentLink.href='#';paymentLink.textContent='Pay '+money(result.amount_cents/100)+' with Square →';
+ confirmationLink.href='payment-return.html?order='+encodeURIComponent(result.order_id);
+ paymentReference.textContent=result.order_id;paymentMode.hidden=result.environment!=='sandbox';
+ resultMessage.textContent='Your reservation is saved. Click Pay to create a fresh secure Square checkout. If you already paid, check payment status instead.';go(3);
+}
+function showPaid(){location.assign('payment-return.html?order='+encodeURIComponent(prepared.id))}
+paymentLink.addEventListener('click',async e=>{
+ e.preventDefault();if(busy||!prepared)return;busy=true;paymentLink.setAttribute('aria-disabled','true');paymentLink.textContent='Checking previous checkout…';
+ retryKey=retryKey||crypto.randomUUID();
+ try{const r=await requestPayment({action:'renew',order_id:prepared.id,checkout_key:prepared.key,attempt_key:retryKey});
+ if(r.status==='paid'){showPaid();return}
+ if(r.amount_cents!==prepared.amount||!r.payment_url)throw Error('Could not confirm the checkout amount.');
+ const url=squareURL(r.payment_url);retryKey=null;location.assign(url);
+ }catch(err){resultMessage.textContent=err.message||'Unable to start payment. Check payment status before retrying.'}
+ finally{busy=false;paymentLink.removeAttribute('aria-disabled');paymentLink.textContent='Pay '+money(prepared.amount/100)+' with Square →'}
+});
+document.getElementById('cancelSquareLink')?.addEventListener('click',async e=>{
+ if(!prepared||busy)return;busy=true;e.currentTarget.disabled=true;const button=e.currentTarget;
+ try{const r=await requestPayment({action:'cancel',order_id:prepared.id,checkout_key:prepared.key});retryKey=null;if(r.status==='paid'){showPaid();return}resultMessage.textContent='Previous unpaid checkout canceled. Click Pay for a new link.'}
+ catch(err){resultMessage.textContent=err.message||'Unable to confirm cancellation. Check payment status.'}finally{busy=false;button.disabled=false}
+});
+async function resumeCheckout(){const prior=storedSession();if(!prior?.id||!prior?.key)return;prepared=prior;busy=true;
+ try{const r=await requestPayment({action:'status',order_id:prior.id});if(r.status==='paid'){showPaid();return}showPayment(r)}
+ catch{showPayment({order_id:prior.id,amount_cents:prior.amount,environment:prior.environment});resultMessage.textContent='A previous checkout exists. Check payment status before trying again.'}finally{busy=false}}
 popupConfirm.addEventListener('click',async()=>{
  const terms=document.getElementById('popupTerms');
  if(busy)return;
@@ -172,23 +202,12 @@ popupConfirm.addEventListener('click',async()=>{
  busy=true;popupConfirm.disabled=true;popupEdit.disabled=true;popupClose.disabled=true;
  popupConfirm.textContent='Preparing secure payment…';saveStatus.textContent='';
  try{
-  const response=await fetch(requestEndpoint,{
-   method:'POST',mode:'cors',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({...payload,action:'create',checkout_key:pendingAttempt.key})
-  });
-  const result=await response.json().catch(()=>({}));
-  if(!response.ok||!result.ok||!result.order_id)throw new Error(response.status===404?'Online payment is not configured yet. Your cart is saved; please contact reservations.':result.error||'Could not prepare secure payment. Please try again.');
-  if(result.status==='paid'){location.assign('payment-return.html?order='+encodeURIComponent(result.order_id));return}
-  if(result.amount_cents!==payload.expected_amount_cents)throw new Error('The package price changed. Please return to your cart.');
-  const url=new URL(result.payment_url);
-  if(url.protocol!=='https:')throw new Error('Invalid payment link. Please contact reservations.');
-  paymentLink.href=url.href;
-  paymentLink.textContent='Pay '+money(result.amount_cents/100)+' with Square →';
-  confirmationLink.href='payment-return.html?order='+encodeURIComponent(result.order_id);
-  paymentReference.textContent=result.order_id;
-  paymentMode.hidden=result.environment!=='sandbox';
-  resultMessage.textContent='Your reservation request has been saved. Continue to Square to pay '+money(result.amount_cents/100)+'. Your travel dates and eligibility are still subject to confirmation.';
-  closePopup();go(3);
+  const prior=storedSession();
+  if(prior?.id&&prior?.key){prepared=prior;const state=await requestPayment({action:'status',order_id:prior.id});if(state.status==='paid'){showPaid();return}showPayment(state);closePopup();return}
+  const result=await requestPayment({...payload,action:'create',checkout_key:pendingAttempt.key});
+  if(!result.order_id||result.amount_cents!==payload.expected_amount_cents)throw Error('The package price changed. Please return to your cart.');
+  prepared={id:result.order_id,key:pendingAttempt.key,amount:result.amount_cents,environment:result.environment};storeSession(prepared);
+  if(result.status==='paid'){showPaid();return}showPayment(result);closePopup();
  }catch(error){
   saveStatus.textContent=error instanceof Error?error.message:'Unable to prepare payment. Please try again.';
   if(error instanceof TypeError)saveStatus.textContent='Online payment is unavailable right now. Your cart is still saved; please retry or contact reservations.';
@@ -210,4 +229,5 @@ document.getElementById('continuePayment').addEventListener('click',()=>{
 });
 document.getElementById('terms').addEventListener('change',e=>e.target.setCustomValidity(''));
 
+resumeCheckout();
 })();

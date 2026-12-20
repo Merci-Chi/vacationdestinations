@@ -16,7 +16,7 @@ async function check(){
   if(data.status==='paid'){
    title.textContent=data.environment==='sandbox'?'Test payment confirmed':'Payment received!';
    message.textContent=data.environment==='sandbox'?'This was a test payment. No real money was collected.':'Thank you! Your payment has been verified by Square. The reservations team will confirm your eligibility, travel dates and availability.';
-   if(data.environment!=='sandbox'&&Array.isArray(data.package_slugs))data.package_slugs.forEach(id=>window.VacationCart.remove(id));
+   if(data.environment!=='sandbox'&&Array.isArray(data.package_slugs)){data.package_slugs.forEach(id=>window.VacationCart.remove(id));try{const key='vd_checkout_session:'+data.package_slugs.slice().sort().join(',');const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved?.id===order)localStorage.removeItem(key)}catch{}}
    done=true;button.hidden=true;return;
   }
   title.textContent='Payment not yet confirmed';
