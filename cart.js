@@ -157,7 +157,7 @@ const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',mi
 let live=false;
 function safeImage(value,prior){
  if(typeof value==='string'&&(/^images\/[A-Za-z0-9./%_-]+$/.test(value)||/^https:\/\/[^\s]+$/.test(value)))return value;
- return prior?.image||'images/brand-logo.png';
+ return 'images/brand-logo.png';
 }
 function safeDetail(value,prior){
  if(typeof value==='string'&&/^details\/[A-Za-z0-9._%-]+\.html$/.test(value))return value;
@@ -204,7 +204,7 @@ function el(tag,cls,value){const node=document.createElement(tag);if(cls)node.cl
 function render(){
  const list=document.getElementById('vd-cart-items');if(!list)return;
  const ids=items();document.getElementById('vd-cart-empty').hidden=ids.length>0;document.getElementById('vd-cart-filled').hidden=!ids.length;list.replaceChildren();
- for(const id of ids){const p=get(id),row=el('article','vd-cart-row'),img=el('img','vd-cart-img');img.src=p.image;img.alt=p.title;img.loading='lazy';row.append(img);
+ for(const id of ids){const p=get(id),row=el('article','vd-cart-row'),img=el('img','vd-cart-img');img.src=p.image;img.alt=p.title;img.loading='eager';img.dataset.packagePhoto=id;window.VDPhotoCatalog?.apply(img,id);row.append(img);
  const copy=el('div','vd-cart-copy'),title=el('a','vd-cart-title',p.title);title.href=p.detail;copy.append(title,el('p','vd-cart-stay',p.stay));const removeBtn=el('button','vd-cart-remove','Remove');removeBtn.type='button';removeBtn.setAttribute('aria-label','Remove '+p.title);removeBtn.onclick=()=>{remove(id);if(status)status.textContent='Removed '+p.title;render()};copy.append(removeBtn);row.append(copy);
  const controls=el('div','vd-cart-controls'),link=el('a','vd-add-cart','Checkout →');link.href='checkout.html?package='+encodeURIComponent(id);controls.append(el('strong','vd-cart-price',money(p.price)),link);row.append(controls);list.append(row);}
  document.getElementById('vd-cart-total').textContent=money(ids.reduce((sum,id)=>sum+get(id).price,0));const checkout=document.getElementById('vd-cart-checkout');checkout.href=ids.length?'checkout.html?cart=1':'destinations.html';checkout.textContent='Continue to checkout →';
