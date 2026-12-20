@@ -1,6 +1,10 @@
-(()=>{'use strict';
+(async()=>{'use strict';
 const q=new URLSearchParams(location.search);
 const cart=window.VacationCart;
+const liveCatalog=await cart.ready;
+function catalogUnavailable(title,description){const panel=document.getElementById('empty');panel.hidden=false;document.getElementById('filled').hidden=true;panel.querySelector('h2').textContent=title;panel.querySelector('p').textContent=description;const link=panel.querySelector('a');link.href='cart.html';link.textContent='Return to cart →';}
+if(!liveCatalog){catalogUnavailable('Current prices unavailable','Your cart has been saved. Return to the cart and retry when package prices can be verified.');return;}
+if(q.get('cart')==='1'&&cart.unavailable().length){catalogUnavailable('Some packages are no longer available','Return to your cart to review the remaining packages before making a payment.');return;}
 let slug=(q.get('package')||'').toLowerCase();
 if(!slug){try{const u=new URL(q.get('product')||'');if(['vacationdestinationsfl.com','www.vacationdestinationsfl.com'].includes(u.hostname)&&u.pathname.startsWith('/product/'))slug=u.pathname.split('/').filter(Boolean).pop().toLowerCase()}catch{}}
 const slugs=q.get('cart')==='1'?cart.items():[slug||cart.items()[0]].filter(id=>cart.get(id));
@@ -161,6 +165,7 @@ function showPayment(result){
  paymentLink.href='#';paymentLink.textContent='Pay '+money(result.amount_cents/100)+' with Square →';
  confirmationLink.href='payment-return.html?order='+encodeURIComponent(result.order_id);
  paymentReference.textContent=result.order_id;paymentMode.hidden=result.environment!=='sandbox';
+ if(Math.round(price*100)!==result.amount_cents){document.getElementById('totalPrice').textContent=money(result.amount_cents/100);document.getElementById('packagePrice').textContent=money(result.amount_cents/100);document.getElementById('packageBreakdown').hidden=true;}
  resultMessage.textContent='Your reservation is saved. Click Pay to create a fresh secure Square checkout. If you already paid, check payment status instead.';go(3);
 }
 function showPaid(){location.assign('payment-return.html?order='+encodeURIComponent(prepared.id))}

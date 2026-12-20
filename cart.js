@@ -1,7 +1,7 @@
-/* Published catalog: all cart and checkout prices use these fixed package prices. */
+/* Offline display fallback. Cart and checkout use the current published Supabase catalog. */
 (()=>{
 'use strict';
-const catalog=Object.freeze({
+const fallbackCatalog=Object.freeze({
   "pkg-orlando-florida-std": {
     "title": "Summer Bay Orlando · 1-Bedroom Condo",
     "price": 149,
@@ -139,23 +139,67 @@ const catalog=Object.freeze({
     "variant": ""
   }
 });
-Object.values(catalog).forEach(Object.freeze);
+Object.values(fallbackCatalog).forEach(Object.freeze);
+let catalog=fallbackCatalog;
 const key='vd_cart_v1';
 const get=id=>Object.prototype.hasOwnProperty.call(catalog,id)?catalog[id]:null;
+const validId=id=>typeof id==='string'&&/^[a-z0-9_-]{2,100}$/.test(id);
 let fallback=[];
-const items=()=>{try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?[...new Set(value.filter(id=>typeof id==='string'&&get(id)))]:[]}catch{return fallback.slice()}};
+const storedIds=()=>{try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?[...new Set(value.filter(validId))]:[]}catch{return fallback.slice()}};
+const items=()=>storedIds().filter(id=>get(id));
+const unavailable=()=>storedIds().filter(id=>!get(id));
 const count=()=>items().length;
 const updateCount=()=>document.querySelectorAll('[data-cart-count]').forEach(n=>{n.textContent=String(count());});
-const save=ids=>{fallback=[...new Set(ids.filter(id=>get(id)))];try{localStorage.setItem(key,JSON.stringify(fallback))}catch{}updateCount();};
-const add=id=>{if(!get(id))return false;save([...items(),id]);return true};
-const remove=id=>save(items().filter(x=>x!==id));
-const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
-window.VacationCart=Object.freeze({get,items,add,remove,money});
+const save=ids=>{fallback=[...new Set(ids.filter(validId))];try{localStorage.setItem(key,JSON.stringify(fallback))}catch{}updateCount();};
+const add=id=>{if(!get(id))return false;save([...storedIds(),id]);return true};
+const remove=id=>save(storedIds().filter(x=>x!==id));
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2}).format(n);
+let live=false;
+function safeImage(value,prior){
+ if(typeof value==='string'&&(/^images\/[A-Za-z0-9./%_-]+$/.test(value)||/^https:\/\/[^\s]+$/.test(value)))return value;
+ return prior?.image||'images/brand-logo.png';
+}
+function safeDetail(value,prior){
+ if(typeof value==='string'&&/^details\/[A-Za-z0-9._%-]+\.html$/.test(value))return value;
+ return prior?.detail||'destinations.html';
+}
+async function loadPublished(){
+ const config=window.VD_POLICY_CONFIG;
+ if(!config?.projectUrl||!config.publishableKey)return false;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7000);
+ try{
+  const url=new URL('/rest/v1/vd_public_packages',config.projectUrl);
+  url.searchParams.set('select','id,title,price,fees,stay,image,detail,variant');
+  const response=await fetch(url,{headers:{apikey:config.publishableKey,Accept:'application/json'},cache:'no-store',credentials:'omit',signal:controller.signal});
+  if(!response.ok)throw Error('Published packages unavailable');
+  const rows=await response.json();
+  if(!Array.isArray(rows))throw Error('Invalid package catalog');
+  const published=Object.create(null);
+  for(const p of rows){
+   const price=Number(p.price),cents=Math.round(price*100);
+   if(!validId(p.id)||typeof p.title!=='string'||!p.title.trim()||Number(p.fees)!==0||!Number.isSafeInteger(cents)||cents<=0||cents>2147483647||Math.abs(price*100-cents)>0.000001)continue;
+   published[p.id]=Object.freeze({title:p.title,price:cents/100,stay:p.stay||'',image:safeImage(p.image,fallbackCatalog[p.id]),detail:safeDetail(p.detail,fallbackCatalog[p.id]),variant:p.variant||''});
+  }
+  catalog=Object.freeze(published);live=true;updateCount();return true;
+ }catch{return false}finally{clearTimeout(timer)}
+}
+const ready=loadPublished();
+window.VacationCart=Object.freeze({get,items,storedIds,unavailable,add,remove,money,ready,isLive:()=>live});
 updateCount();
 window.addEventListener('storage',e=>{if(e.key===key){updateCount();render()}});
 window.addEventListener('pageshow',()=>{updateCount();render()});
 const status=document.getElementById('vd-cart-status');
-if(status){const url=new URL(location.href);const id=url.searchParams.get('add');if(id){const already=items().includes(id);status.textContent=add(id)?(already?'Already in your cart: ':'Added to your cart: ')+get(id).title:'This package is unavailable.';url.searchParams.delete('add');history.replaceState(null,'',url.pathname+url.search+url.hash);}}
+if(status){
+ status.textContent='Checking current package prices…';
+ ready.then(ok=>{
+ const url=new URL(location.href),id=url.searchParams.get('add'),already=items().includes(id);
+ let message='';
+ if(id){message=add(id)?(already?'Already in your cart: ':'Added to your cart: ')+get(id).title:'This package is unavailable.';url.searchParams.delete('add');history.replaceState(null,'',url.pathname+url.search+url.hash);}
+ if(ok&&unavailable().length){const n=unavailable().length;save(items());message+=(message?' ':'')+n+' unavailable '+(n===1?'package was':'packages were')+' removed from your cart.';}
+ status.textContent=ok?message:'Current prices could not be verified. Your cart is saved; please refresh before checkout.';
+ render();
+ });
+}
 function el(tag,cls,value){const node=document.createElement(tag);if(cls)node.className=cls;if(value!=null)node.textContent=value;return node}
 function render(){
  const list=document.getElementById('vd-cart-items');if(!list)return;
@@ -165,5 +209,5 @@ function render(){
  const controls=el('div','vd-cart-controls'),link=el('a','vd-add-cart','Checkout →');link.href='checkout.html?package='+encodeURIComponent(id);controls.append(el('strong','vd-cart-price',money(p.price)),link);row.append(controls);list.append(row);}
  document.getElementById('vd-cart-total').textContent=money(ids.reduce((sum,id)=>sum+get(id).price,0));const checkout=document.getElementById('vd-cart-checkout');checkout.href=ids.length?'checkout.html?cart=1':'destinations.html';checkout.textContent='Continue to checkout →';
 }
-render();
+if(!status)render();
 })();
