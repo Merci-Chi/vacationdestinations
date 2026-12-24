@@ -221,3 +221,7 @@
 .checkout-page .guest-draft-notice{padding:9px 12px;margin:0 0 16px;border-left:3px solid #08776a;background:#edf7f3;border-radius:4px;color:#315e5a;font-size:13px;font-weight:700}
 .checkout-page .guest-draft-notice[hidden]{display:none!important}
 @media(max-width:650px){.checkout-page .formgrid .vd-date-selects select{font-size:16px;padding-left:5px;padding-right:18px;background-position:right 3px center}.checkout-page .vd-date-selects{gap:5px}}
+
+/* One clear payment action, with a visible in-flight state. */
+#paymentPanel .actions > .checkout-btn{width:100%}
+#paymentPanel .checkout-btn:disabled{opacity:.65;cursor:wait;transform:none;filter:none}

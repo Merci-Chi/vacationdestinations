@@ -1,5 +1,6 @@
 import {statesFor,cleanSpace,formatWords,formatNotes,validName,emailValue,validEmail,digitsOnly,integer,formatPhone,validPhone,postalValue,validPostal,validDate,ageFromDob} from './guest-format.js?v=20261220-2';
 import {createDateSelect} from './checkout-date.js?v=20261220-2';
+import {createPaymentSession} from './checkout-payment.mjs?v=20261224';
 (async()=>{'use strict';
 const q=new URLSearchParams(location.search);
 const cart=window.VacationCart;
@@ -270,8 +271,7 @@ const requestEndpoint='https://wfxuxrvygyzonkflpwoq.supabase.co/functions/v1/vd-
 const saveStatus=document.getElementById('checkoutSaveStatus'),reviewStatus=document.getElementById('reviewSaveStatus');
 function checkoutStatus(message){saveStatus.textContent=message;reviewStatus.textContent=message;}
 function secureUUID(){if(typeof globalThis.crypto?.randomUUID==='function')return crypto.randomUUID();if(!globalThis.isSecureContext||!globalThis.crypto?.getRandomValues)throw Error('Open the HTTPS version of checkout to continue securely.');const bytes=crypto.getRandomValues(new Uint8Array(16));bytes[6]=bytes[6]&15|64;bytes[8]=bytes[8]&63|128;const hex=Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');return hex.slice(0,8)+'-'+hex.slice(8,12)+'-'+hex.slice(12,16)+'-'+hex.slice(16,20)+'-'+hex.slice(20);}
-let pendingAttempt=null,busy=false,prepared=null,retryKey=null;
-const storageKey='vd_checkout_session:'+slugs.slice().sort().join(',');
+let busy=false;
 const draftKey='vd_checkout_draft:v2:'+slugs.slice().sort().join(',');
 const draftFields=['first','last','email','phone','country','street','apartment','city','postal_code','total_nights','marital_status','annual_income','major_credit_card','notes'];
 function saveDraft(){
@@ -281,7 +281,7 @@ function saveDraft(){
  const adults=[...adultContainer.children].map(c=>({name:c.querySelector('[data-field="name"]').value,dob:datePickers.get(c.querySelector('[data-field="dob"]')).snapshot()}));
  const children=[...childContainer.children].map(c=>({name:c.querySelector('[data-field="name"]').value,age:c.querySelector('[data-field="age"]').value}));
  try{
-  sessionStorage.setItem(draftKey,JSON.stringify({fields,adults,children,flexible:travelFlexible.checked,checkIn:datePickers.get(inDate).snapshot(),checkOut:datePickers.get(outDate).snapshot(),review:draftStep===2,attempt:pendingAttempt}));
+  sessionStorage.setItem(draftKey,JSON.stringify({fields,adults,children,flexible:travelFlexible.checked,checkIn:datePickers.get(inDate).snapshot(),checkOut:datePickers.get(outDate).snapshot(),review:draftStep===2}));
   const notice=document.getElementById('guestDraftNotice');notice.hidden=false;notice.textContent='Your unfinished details are saved in this tab until you confirm.';
  }catch{}
 }
@@ -309,45 +309,34 @@ function restoreDraft(){
  travelFlexible.checked=Boolean(saved.flexible);
  datePickers.get(inDate).restore(saved.checkIn);datePickers.get(outDate).restore(saved.checkOut);
  reconcileDates();
- if(saved.attempt&&/^[0-9a-f]{64}$/.test(saved.attempt.fingerprint)&&/^[0-9a-f-]{36}$/i.test(saved.attempt.key))pendingAttempt=saved.attempt;
  const notice=document.getElementById('guestDraftNotice');notice.hidden=false;notice.textContent='Your unfinished details were restored.';
  return Boolean(saved.review);
 }
 window.addEventListener('pagehide',saveDraft);
-const storedSession=()=>{try{return JSON.parse(localStorage.getItem(storageKey)||'null')}catch{return null}};
-function storeSession(value){try{localStorage.setItem(storageKey,JSON.stringify(value))}catch{}}
-async function requestPayment(body){const response=await fetch(requestEndpoint,{method:'POST',mode:'cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const r=await response.json().catch(()=>({}));if(!response.ok||!r.ok)throw Error(r.error||'Unable to verify checkout. Please try again.');return r;}
+// A new checkout document has a new session. Never restore an old localStorage order ID.
+async function requestPayment(body){const response=await fetch(requestEndpoint,{method:'POST',mode:'cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const r=await response.json().catch(()=>({}));if(!response.ok||!r.ok){const error=Error(r.error||'Unable to verify checkout. Please try again.');error.status=response.status;throw error;}return r;}
 function squareURL(value){const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password||!['square.link','square.site','squareup.com','squareupsandbox.com'].some(h=>u.hostname===h||u.hostname.endsWith('.'+h)))throw Error('Invalid Square checkout link.');return u.href;}
+const paymentSession=createPaymentSession(requestPayment,secureUUID,squareURL);
 const paymentLink=document.getElementById('squarePaymentLink');
 const paymentMode=document.getElementById('squarePaymentMode');
-const paymentReference=document.getElementById('savedRequestId');
 const resultMessage=document.getElementById('paymentMessage');
-const confirmationLink=document.getElementById('paymentStatusLink');
+function paymentMessage(message=''){resultMessage.textContent=message;resultMessage.hidden=!message;}
 function showPayment(result){
- paymentLink.href='#';paymentLink.textContent='Pay '+money(result.amount_cents/100)+' with Square →';
- confirmationLink.href='payment-return.html?order='+encodeURIComponent(result.order_id);
- paymentReference.textContent=result.order_id;paymentMode.hidden=result.environment!=='sandbox';
- if(Math.round(price*100)!==result.amount_cents){document.getElementById('totalPrice').textContent=money(result.amount_cents/100);document.getElementById('packagePrice').textContent=money(result.amount_cents/100);document.getElementById('packageBreakdown').hidden=true;}
- resultMessage.textContent='Your reservation is saved. Click Pay to create a fresh secure Square checkout. If you already paid, check payment status instead.';go(3);
+ paymentMode.hidden=result.environment!=='sandbox';
+ paymentMessage();go(3);
 }
-function showPaid(){location.assign('payment-return.html?order='+encodeURIComponent(prepared.id))}
-paymentLink.addEventListener('click',async e=>{
- e.preventDefault();if(busy||!prepared)return;busy=true;paymentLink.setAttribute('aria-disabled','true');paymentLink.textContent='Checking previous checkout…';
- try{retryKey=retryKey||secureUUID();const r=await requestPayment({action:'renew',order_id:prepared.id,checkout_key:prepared.key,attempt_key:retryKey});
- if(r.status==='paid'){showPaid();return}
- if(r.amount_cents!==prepared.amount||!r.payment_url)throw Error('Could not confirm the checkout amount.');
- const url=squareURL(r.payment_url);retryKey=null;location.assign(url);
- }catch(err){resultMessage.textContent=err.message||'Unable to start payment. Check payment status before retrying.'}
- finally{busy=false;paymentLink.removeAttribute('aria-disabled');paymentLink.textContent='Pay '+money(prepared.amount/100)+' with Square →'}
+function showPaid(result){clearDraft();location.assign('payment-return.html?order='+encodeURIComponent(result.order_id))}
+paymentLink.addEventListener('click',async()=>{
+ if(busy)return;busy=true;paymentLink.disabled=true;paymentLink.textContent='Opening payment…';paymentMessage();
+ try{
+  const r=await paymentSession.pay();
+  if(r.status==='paid'){showPaid(r);return}
+  clearDraft();
+  location.assign(r.payment_url);
+ }catch(err){
+  paymentMessage(err instanceof TypeError?'Unable to connect to payment. Please try again.':err.message||'Unable to open payment. Please try again.');
+ }finally{busy=false;paymentLink.disabled=false;paymentLink.textContent='Pay';}
 });
-document.getElementById('cancelSquareLink')?.addEventListener('click',async e=>{
- if(!prepared||busy)return;busy=true;e.currentTarget.disabled=true;const button=e.currentTarget;
- try{const r=await requestPayment({action:'cancel',order_id:prepared.id,checkout_key:prepared.key});retryKey=null;if(r.status==='paid'){showPaid();return}resultMessage.textContent='Previous unpaid checkout canceled. Click Pay for a new link.'}
- catch(err){resultMessage.textContent=err.message||'Unable to confirm cancellation. Check payment status.'}finally{busy=false;button.disabled=false}
-});
-async function resumeCheckout(){const prior=storedSession();if(!prior?.id||!prior?.key)return;prepared=prior;busy=true;
- try{const r=await requestPayment({action:'status',order_id:prior.id});if(r.status==='paid'){showPaid();return}showPayment(r)}
- catch{showPayment({order_id:prior.id,amount_cents:prior.amount,environment:prior.environment});resultMessage.textContent='A previous checkout exists. Check payment status before trying again.'}finally{busy=false}}
 popupConfirm.addEventListener('click',async()=>{
  const terms=document.getElementById('popupTerms');
  if(busy)return;
@@ -366,16 +355,10 @@ popupConfirm.addEventListener('click',async()=>{
  busy=true;popupConfirm.disabled=true;popupEdit.disabled=true;popupClose.disabled=true;
  popupConfirm.textContent='Preparing secure payment…';checkoutStatus('');
  try{
-  if(!globalThis.isSecureContext||!globalThis.crypto?.subtle)throw Error('Open the HTTPS version of checkout to continue securely.');
-  const fingerprint=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(payload)))),n=>n.toString(16).padStart(2,'0')).join('');
-  if(!pendingAttempt||pendingAttempt.fingerprint!==fingerprint)pendingAttempt={fingerprint,key:secureUUID()};
-  saveDraft();
-  const prior=storedSession();
-  if(prior?.id&&prior?.key){prepared=prior;const state=await requestPayment({action:'status',order_id:prior.id});clearDraft();if(state.status==='paid'){showPaid();return}showPayment(state);closePopup();return}
-  const result=await requestPayment({...payload,action:'create',checkout_key:pendingAttempt.key});
-  if(!result.order_id||result.amount_cents!==payload.expected_amount_cents)throw Error('The package price changed. Please return to your cart.');
-  prepared={id:result.order_id,key:pendingAttempt.key,amount:result.amount_cents,environment:result.environment};storeSession(prepared);clearDraft();
-  if(result.status==='paid'){showPaid();return}showPayment(result);closePopup();
+  if(!globalThis.isSecureContext)throw Error('Open the HTTPS version of checkout to continue securely.');
+  const result=await paymentSession.prepare(payload);
+  if(result.status==='paid'){showPaid(result);return}
+  showPayment(result);closePopup();
  }catch(error){
   checkoutStatus(error instanceof TypeError?'Online payment is unavailable right now. Your cart is still saved; please retry or contact reservations.':error instanceof Error?error.message:'Unable to prepare payment. Please try again.');
   saveStatus.setAttribute('role','alert');
@@ -396,7 +379,5 @@ document.getElementById('continuePayment').addEventListener('click',()=>{
 });
 document.getElementById('terms').addEventListener('change',e=>e.target.setCustomValidity(''));
 
-const previous=storedSession();
-if(previous?.id&&previous?.key){clearDraft();resumeCheckout();}
-else{const review=restoreDraft();draftReady=true;reconcileDates();if(review)form.requestSubmit();}
+const review=restoreDraft();draftReady=true;reconcileDates();if(review)form.requestSubmit();
 })();
