@@ -2,12 +2,15 @@
 // A retry after an ambiguous network failure retains its keys; a new checkout gets fresh keys.
 export function createPaymentSession(request, uuid, validateURL) {
   let payload=null, serialized=null, checkoutKey=null, order=null, attemptKey=null;
-  async function prepare(details) {
+  function setDetails(details) {
     const signature=JSON.stringify(details);
     if(signature!==serialized){
       payload=JSON.parse(signature);serialized=signature;
       checkoutKey=uuid();order=null;attemptKey=null;
     }
+  }
+  async function prepare(details) {
+    setDetails(details);
     if(order)return order;
     const result=await request({...payload,action:'create',checkout_key:checkoutKey});
     if(!result.order_id||result.amount_cents!==payload.expected_amount_cents)
@@ -42,5 +45,21 @@ export function createPaymentSession(request, uuid, validateURL) {
     }
     throw Error('Unable to open payment. Please try again.');
   }
-  return {prepare,pay};
+  // The initial Pay click opens the link in one server request. Retry the
+  // same checkout and attempt after an uncertain network or Square response.
+  async function start(details) {
+    setDetails(details);
+    if(order)return pay();
+    attemptKey=attemptKey||uuid();
+    const result=await request({...payload,action:'start',checkout_key:checkoutKey,attempt_key:attemptKey});
+    if(!result.order_id||result.amount_cents!==payload.expected_amount_cents)
+      throw Error('The package price changed. Please review your cart.');
+    if(result.status==='paid'){order=result;return order;}
+    if(result.status!=='pending_payment'||!result.payment_url)
+      throw Error('Square did not return a payment link. Please try again.');
+    const url=validateURL(result.payment_url);
+    order=result;attemptKey=null;
+    return {...result,payment_url:url};
+  }
+  return {prepare,pay,start};
 }

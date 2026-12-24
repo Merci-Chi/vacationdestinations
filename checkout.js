@@ -1,6 +1,6 @@
 import {statesFor,cleanSpace,formatWords,formatNotes,validName,emailValue,validEmail,digitsOnly,integer,formatPhone,validPhone,postalValue,validPostal,validDate,ageFromDob} from './guest-format.js?v=20261220-2';
 import {createDateSelect} from './checkout-date.js?v=20261220-2';
-import {createPaymentSession} from './checkout-payment.mjs?v=20261224';
+import {createPaymentSession} from './checkout-payment.mjs?v=20261224-direct-pay';
 (async()=>{'use strict';
 const q=new URLSearchParams(location.search);
 const cart=window.VacationCart;
@@ -326,13 +326,15 @@ function showPayment(result){
  paymentMessage();go(3);
 }
 function showPaid(result){clearDraft();location.assign('payment-return.html?order='+encodeURIComponent(result.order_id))}
+function openSquare(result){
+ if(result.status==='paid'){showPaid(result);return}
+ clearDraft();location.assign(result.payment_url);
+}
 paymentLink.addEventListener('click',async()=>{
  if(busy)return;busy=true;paymentLink.disabled=true;paymentLink.textContent='Opening payment…';paymentMessage();
  try{
   const r=await paymentSession.pay();
-  if(r.status==='paid'){showPaid(r);return}
-  clearDraft();
-  location.assign(r.payment_url);
+  openSquare(r);
  }catch(err){
   paymentMessage(err instanceof TypeError?'Unable to connect to payment. Please try again.':err.message||'Unable to open payment. Please try again.');
  }finally{busy=false;paymentLink.disabled=false;paymentLink.textContent='Pay';}
@@ -353,18 +355,20 @@ popupConfirm.addEventListener('click',async()=>{
     terms_accepted:true,website:document.getElementById('vdWebsite')?.value||''
  };
  busy=true;popupConfirm.disabled=true;popupEdit.disabled=true;popupClose.disabled=true;
- popupConfirm.textContent='Preparing secure payment…';checkoutStatus('');
+ popupConfirm.textContent='Opening payment…';checkoutStatus('');
  try{
   if(!globalThis.isSecureContext)throw Error('Open the HTTPS version of checkout to continue securely.');
-  const result=await paymentSession.prepare(payload);
+  const result=await paymentSession.start(payload);
   if(result.status==='paid'){showPaid(result);return}
   showPayment(result);closePopup();
+  paymentMessage('Opening Square’s secure payment page… If it does not open, press Pay.');
+  openSquare(result);
  }catch(error){
   checkoutStatus(error instanceof TypeError?'Online payment is unavailable right now. Your cart is still saved; please retry or contact reservations.':error instanceof Error?error.message:'Unable to prepare payment. Please try again.');
   saveStatus.setAttribute('role','alert');
  }finally{
   busy=false;popupConfirm.disabled=false;popupClose.disabled=false;popupEdit.disabled=false;
-  popupConfirm.textContent='Confirm details & continue →';
+  popupConfirm.textContent='Pay';
  }
 });
 document.getElementById('popupTerms').addEventListener('change',e=>e.target.setCustomValidity(''));

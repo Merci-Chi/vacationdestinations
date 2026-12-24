@@ -10,6 +10,7 @@ function mock(overrides={}){
   calls.push(b);
   if(overrides[b.action])return overrides[b.action](b,calls);
   if(b.action==='create')return {order_id:`order-${b.checkout_key}`,amount_cents:9900,status:'pending_link'};
+  if(b.action==='start')return {order_id:`order-${b.checkout_key}`,amount_cents:9900,status:'pending_payment',payment_url:`https://square.link/u/${b.attempt_key}`};
   return {order_id:b.order_id,amount_cents:9900,status:'pending_payment',payment_url:`https://square.link/u/${b.attempt_key}`};
  };
  const session=()=>createPaymentSession(request,key,url=>{assert.match(url,/^https:\/\/square\.link\//);return url});
@@ -65,4 +66,38 @@ test('already paid order never requests a replacement link',async()=>{
 test('incorrect confirmed amount cannot open the link',async()=>{
  const {session}=mock({renew:b=>({order_id:b.order_id,status:'pending_payment',amount_cents:1,payment_url:'https://square.link/u/bad'})});
  const s=session();await s.prepare(details);await assert.rejects(s.pay(),/amount/);
+});
+
+test('one Pay action creates the order and immediately opens a verified link',async()=>{
+ const {session,calls}=mock(),s=session();
+ const r=await s.start(details);
+ assert.equal(r.status,'pending_payment');
+ assert.match(r.payment_url,/^https:\/\/square\.link\//);
+ assert.equal(calls.length,1);
+ assert.equal(calls[0].action,'start');
+ assert.ok(calls[0].checkout_key&&calls[0].attempt_key);
+});
+test('a new checkout gets a distinct order and link with one Pay action each',async()=>{
+ const {session,calls}=mock();
+ const x=await session().start(details),y=await session().start(details);
+ assert.notEqual(x.order_id,y.order_id);
+ assert.notEqual(x.payment_url,y.payment_url);
+ assert.deepEqual(calls.map(b=>b.action),['start','start']);
+});
+test('lost first Pay response retries both keys without creating a duplicate',async()=>{
+ let n=0;
+ const {session,calls}=mock({start:b=>{if(++n===1)throw TypeError('network error');return {order_id:'existing',status:'pending_payment',amount_cents:9900,payment_url:'https://square.link/u/recovered'}}});
+ const s=session();await assert.rejects(s.start(details),/network error/);
+ await s.start(details);
+ assert.equal(calls[0].checkout_key,calls[1].checkout_key);
+ assert.equal(calls[0].attempt_key,calls[1].attempt_key);
+});
+test('initial Pay refuses unverified totals, missing links and invalid URLs',async()=>{
+ for(const result of [{order_id:'x',amount_cents:100,status:'pending_payment',payment_url:'https://square.link/u/x'},{order_id:'x',amount_cents:9900,status:'pending_link'},{order_id:'x',amount_cents:9900,status:'pending_payment',payment_url:'https://unsafe.example'}]){
+  const {session}=mock({start:()=>result});await assert.rejects(session().start(details));
+ }
+});
+test('already paid result never opens another checkout',async()=>{
+ const {session,calls}=mock({start:()=>({order_id:'paid',status:'paid',amount_cents:9900})});
+ const s=session();assert.equal((await s.start(details)).status,'paid');assert.equal((await s.start(details)).status,'paid');assert.equal(calls.length,1);
 });

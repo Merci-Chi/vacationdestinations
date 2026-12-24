@@ -28,8 +28,13 @@ async function check(){
    done=true;button.hidden=true;return;
   }
   panel.dataset.state='pending';
-  title.textContent='Payment not yet confirmed';
-  message.textContent='We have not received Square’s completed payment confirmation yet. If you already paid, do not pay again. Check again shortly.';
+  if(data.status==='pending_link'){
+   title.textContent='Payment not started';
+   message.textContent='This reservation has no active payment link. If you have not paid, contact reservations to complete this order. If you already paid, do not pay again; contact reservations with your order reference.';
+  }else{
+   title.textContent='Payment not yet confirmed';
+   message.textContent='Square has not confirmed a completed payment for this order. If you already paid, do not pay again. Check again shortly or contact reservations.';
+  }
  }catch{
   panel.dataset.state='error';
   title.textContent='Unable to verify payment right now';
