@@ -80,7 +80,7 @@
   function pathOf(link) {
     if (!link) return '';
     try {
-      const url = new URL(link.getAttribute('href') || '', location.href);
+      const url = new URL(link.getAttribute('href') || '', document.baseURI);
       return url.origin === base.origin && url.pathname.startsWith(base.pathname) ?
         url.pathname.slice(base.pathname.length) : '';
     } catch { return ''; }
@@ -91,7 +91,7 @@
     for (const item of container.querySelectorAll('select[name=add] option, input[name=add], a[href]')) {
       if (item.matches('option,input')) { if (item.value) ids.push(item.value); continue; }
       try {
-        const u = new URL(item.getAttribute('href'), location.href);
+        const u = new URL(item.getAttribute('href'), document.baseURI);
         if (u.origin !== base.origin || !u.pathname.startsWith(base.pathname)) continue;
         if (!/\/(?:cart|checkout)\.html$/.test(u.pathname)) continue;
         const id = u.searchParams.get('add') || u.searchParams.get('package');
@@ -132,7 +132,7 @@
       // Keep the existing route and all cart/pricing behavior intact.
       if (link && select && ids.includes(row.id)) {
         try {
-          const href = new URL(link.getAttribute('href'), location.href);
+          const href = new URL(link.getAttribute('href'), document.baseURI);
           if (href.origin === base.origin && href.pathname.startsWith(base.pathname)) {
             href.searchParams.set('package',row.id);
             if (link.href !== href.href) link.href=href.href;
