@@ -111,7 +111,7 @@ body #cookie-policy{scroll-margin-top:calc(var(--vd-header-height,91px) + 12px)}
 .vd-contact-link{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;min-height:44px;text-decoration:none!important;font-weight:800;color:#006058!important;line-height:1.2}
 .vd-contact-link svg{flex:none}
 .vd-contact-link:focus-visible,.vd-callback-link:focus-visible{outline:3px solid #ffc83d;outline-offset:3px}
-.vd-floating-contact{position:fixed;right:0;bottom:calc(max(82px,calc(27dvh - 34px)) + env(safe-area-inset-bottom,0px));z-index:8400;max-width:calc(100vw - 8px)}
+.vd-floating-contact{position:fixed;right:0;bottom:calc(50dvh + 44px);z-index:8400;max-width:calc(100vw - 8px)}
 .vd-floating-call{padding:10px 12px 10px 14px!important;color:#fffdf8!important;background:#006058;border:2px solid #ffc83d;border-right:0;border-radius:18px 0 0 18px;box-shadow:-3px 5px 18px #07384440;font-size:14px;min-height:54px}
 .vd-floating-call small{display:block;font-size:12px;font-weight:700;margin-top:3px;white-space:nowrap;color:#ffdc8a}
 .vd-package-call,.vd-reviews-contact{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
@@ -125,9 +125,10 @@ body #cookie-policy{scroll-margin-top:calc(var(--vd-header-height,91px) + 12px)}
 .vd-contact-form{display:grid;gap:10px}.vd-contact-form p{margin:0}.vd-contact-form label{display:grid;gap:4px;font-weight:700}.vd-contact-form input,.vd-contact-form textarea{box-sizing:border-box;width:100%;border:1px solid #b4c9c5;background:white;color:#093e45;border-radius:8px;padding:10px;min-height:44px;font:inherit;font-size:16px}
 .vd-contact-privacy{font-size:12px}.vd-contact-privacy a{color:#006058;text-decoration:underline}.vd-contact-status{color:#006058;font-weight:700}.vd-contact-submit{background:#006058;color:white;border:0;border-radius:9px;padding:12px;min-height:48px;font-weight:800;cursor:pointer}.vd-contact-submit:disabled{opacity:.6}
 .vd-contact-trap{position:absolute!important;left:-10000px}
-@media(max-width:600px){.vd-floating-contact{bottom:calc(74px + env(safe-area-inset-bottom,0px) + var(--vd-consent-offset,0px));z-index:8400}.vd-floating-call{padding:10px 12px!important;min-height:50px;font-size:13px}.vd-floating-call small{display:none}.vd-floating-contact:has(+.vd-contact-dialog[open]){visibility:hidden}.checkout-body .vd-floating-call span{display:none}.checkout-body .vd-floating-call{width:47px;min-height:47px}.checkout-body:has(input:focus,textarea:focus,select:focus) .vd-floating-contact{visibility:hidden}}
+@media(max-width:600px){.vd-floating-contact{bottom:calc(50dvh + 40px);z-index:8400}.vd-floating-call{padding:10px 12px!important;min-height:50px;font-size:13px}.vd-floating-call small{display:none}.vd-floating-contact:has(+.vd-contact-dialog[open]){visibility:hidden}.checkout-body .vd-floating-call span{display:none}.checkout-body .vd-floating-call{width:47px;min-height:47px}.checkout-body:has(input:focus,textarea:focus,select:focus) .vd-floating-contact{visibility:hidden}}
 @media(max-height:420px){.vd-floating-call small{display:none}}
-/* Give the expanded returning-guest offer priority on compact screens. */
+/* Keep the call tab above the returning-guest offer, including when expanded. */
+@media(min-width:601px) and (min-height:761px){body:has(.vd-returning-guest.is-open) .vd-floating-contact{bottom:calc(50dvh + 170px)}}
 @media(max-width:600px), (max-height:760px){body:has(.vd-returning-guest.is-open) .vd-floating-contact{visibility:hidden}}
 
 @media(max-width:600px){body:has(#vd-consent:not([hidden])) .vd-floating-contact{visibility:hidden}}
