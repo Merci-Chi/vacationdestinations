@@ -61,7 +61,7 @@
     const href = urlFor(id);
     if (link.href !== href) link.href = href;
     const name = window.VacationCart?.get(id)?.title;
-    link.setAttribute('aria-label', name ? 'Book an appointment about ' + name : 'Book an appointment about this package');
+    link.setAttribute('aria-label', name ? 'Schedule an appointment about ' + name : 'Schedule an appointment about this package');
     return id;
   }
   function attach(node) {
@@ -73,7 +73,7 @@
     pair.className = 'vd-package-action-pair';
     const book = document.createElement('a');
     book.className = 'vd-package-book';
-    book.textContent = 'Book';
+    book.textContent = 'Schedule Appointment';
     book.setAttribute('title', 'Schedule an appointment about this package');
     update(node, book);
     node.before(pair);
@@ -105,9 +105,14 @@
     if (u.origin !== root.origin || u.pathname !== schedulePath || u.searchParams.has('embed')) return;
     let id = u.searchParams.get('package');
     if (id && !valid(id)) return;
-    if (!id && link.classList.contains('vd-help-book')) {
-      const checkoutId = new URL(location.href).searchParams.get('package');
-      if (valid(checkoutId)) id = checkoutId;
+    if (!id && (link.classList.contains('vd-help-book') || link.classList.contains('vd-floating-book'))) {
+      const currentId = new URL(location.href).searchParams.get('package');
+      if (valid(currentId)) id = currentId;
+      else if (link.classList.contains('vd-floating-book') && document.body.classList.contains('detail-page')) {
+        // Carry through a single unambiguous offer, but never guess between variants.
+        const ids = [...new Set([...document.querySelectorAll('a[href*="cart.html"],form.vd-add-options button.vd-add-cart')].filter(n=>!n.closest('header,nav,footer,.vd-cart-controls')).map(packageId).filter(valid))];
+        if (ids.length === 1) id = ids[0];
+      }
     }
     e.preventDefault();
     openBooking(id, link);

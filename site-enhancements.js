@@ -260,6 +260,12 @@
     if(number){const small=document.createElement('small');small.textContent=config.phone;content.append(small)}
     a.addEventListener('click',()=>track('phone_click'));return a;
   }
+  function appointmentLink(){
+    const a=document.createElement('a');a.className='vd-contact-link vd-floating-book';a.href=new URL('schedule.html',root).href;
+    a.setAttribute('aria-label','Schedule an appointment with Jennifer');a.title='Schedule an appointment';
+    a.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-13 5 3 3 5-5"/></svg><span>Schedule<br>Appointment</span>';
+    return a;
+  }
   function button(label){const b=document.createElement('button');b.type='button';b.className='vd-callback-link';b.textContent=label;b.addEventListener('click',openCallback);return b;}
   function group(className){const el=document.createElement('div');el.className='vd-contact-generated '+className;return el;}
   function packageName(){return document.body.classList.contains('detail-page')?(document.querySelector('main h1, .detail-title, h1')?.textContent||'').trim().slice(0,160):'';}
@@ -309,7 +315,7 @@
   function render(){
     document.querySelectorAll('.vd-contact-generated').forEach(n=>n.remove());
     syncExistingContacts();
-    if(config.show_floating){const el=group('vd-floating-contact');el.append(link('vd-floating-call',config.button_text,true));document.body.append(el);}
+    if(config.show_floating){const el=group('vd-floating-contact');el.append(link('vd-floating-call',config.button_text,true),appointmentLink());document.body.append(el);}
     addPackageButtons();
     const support=document.querySelector('.checkout-page .support,.vd-cart-page .support');
     if(support){
