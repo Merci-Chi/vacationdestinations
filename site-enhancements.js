@@ -242,7 +242,7 @@
   const root = new URL('.', document.currentScript.src);
   const api = 'https://wfxuxrvygyzonkflpwoq.supabase.co/rest/v1/';
   const key = 'sb_publishable_e2h4t8AvCobzftt36UrDbw_NJGq8qlJ';
-  const defaults = {phone:'863-345-0578',button_text:'Call Jennifer',email:'reservations@vacationdestinationsfl.com',business_hours:'',show_header:true,show_floating:true,show_packages:true,show_footer:true,enable_callback:false,enable_analytics:false};
+  const defaults = {phone:'863-345-0578',button_text:'Call Jennifer',email:'reservations@vacationdestinationsfl.com',business_hours:'',show_floating:true,show_packages:true,show_footer:true,enable_callback:false,enable_analytics:false};
   let config = {...defaults}, loaded = false, viewed = false, pending = false;
   const phoneIcon = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2 4.2 2 2 0 0 1 4 2h3a2 2 0 0 1 2 1.7l.6 2.8a2 2 0 0 1-.5 2.1L7.8 9.9a16 16 0 0 0 6.3 6.3l1.3-1.3a2 2 0 0 1 2.1-.5l2.8.6A2 2 0 0 1 22 16.9Z"/></svg>';
   const validPhone = value => /^[+]?[0-9 ().-]{7,25}$/.test(value||'') && (value.match(/\d/g)||[]).length>=10 && (value.match(/\d/g)||[]).length<=15;
@@ -308,19 +308,15 @@
   function render(){
     document.querySelectorAll('.vd-contact-generated').forEach(n=>n.remove());
     syncExistingContacts();
-    const header=document.querySelector('.reference-header');
-    if(header&&config.show_header){const el=group('vd-header-contact');el.append(link('vd-header-call',config.phone));header.classList.add('vd-has-contact');header.append(el);}else header?.classList.remove('vd-has-contact');
     if(config.show_floating){const el=group('vd-floating-contact');el.append(link('vd-floating-call',config.button_text,true));document.body.append(el);}
     addPackageButtons();
-    const hero=document.querySelector('.vd-hero-copy');
-    if(hero&&config.show_packages){const el=group('vd-hero-contact');el.append(link('vd-inline-call',config.button_text));if(config.enable_callback)el.append(button('Request a callback'));hero.append(el);}
     const support=document.querySelector('.checkout-page .support,.vd-cart-page .support');
     if(support&&config.show_packages){const el=group('vd-checkout-contact');el.append(link('vd-inline-call','Call for booking help'));support.append(el);}
     const home=document.querySelector('.guest-reviews');
     if(home&&config.show_packages){const el=group('vd-reviews-contact');el.append(link('vd-inline-call',config.button_text));if(config.enable_callback)el.append(button('Request a callback'));home.append(el);}
     const footer=document.querySelector('.reference-footer .footer-layout > div:last-child,.reference-footer > div:last-child,footer');
     if(footer&&config.show_footer){const el=group('vd-footer-contact');el.append(link('vd-footer-call',config.phone));if(config.business_hours){const h=document.createElement('span');h.textContent=config.business_hours;el.append(h)}if(config.enable_callback)el.append(button('Request a callback'));footer.append(el);}
-    if(config.enable_callback&&(!footer||!config.show_footer)&&!hero){const el=group('vd-reviews-contact');el.append(button('Request a callback'));document.body.append(el);}
+    if(config.enable_callback&&(!footer||!config.show_footer)&&!document.querySelector('.vd-callback-link')){const el=group('vd-reviews-contact');el.append(button('Request a callback'));document.body.append(el);}
   }
   render();
   if(document.body.classList.contains('detail-page'))new MutationObserver(records=>{
