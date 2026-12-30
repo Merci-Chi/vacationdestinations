@@ -255,7 +255,7 @@
   function view(){if(!viewed&&loaded&&config.enable_analytics&&consent()){viewed=true;track('page_view')}}
   document.addEventListener('vacationdestinations:consent-change',view);
   function link(className,label,number=false){
-    const a=document.createElement('a');a.className='vd-contact-link '+className;a.href=tel(config.phone);a.setAttribute('aria-label',label+' '+config.phone);
+    const a=document.createElement('a');a.className='vd-contact-link '+className;a.href=tel(config.phone);a.setAttribute('aria-label',label===config.phone?config.phone:label+' '+config.phone);
     a.innerHTML=phoneIcon;const content=document.createElement('span');content.textContent=label;a.append(content);
     if(number){const small=document.createElement('small');small.textContent=config.phone;content.append(small)}
     a.addEventListener('click',()=>track('phone_click'));return a;
@@ -268,7 +268,7 @@
     if(document.body.classList.contains('detail-page')){
       document.querySelectorAll('.detail-cta,a[href*="cart.html?add="],a[href*="checkout.html?package="]').forEach(a=>{
         if(a.closest('header,footer')||a.nextElementSibling?.classList.contains('vd-package-call'))return;
-        const el=group('vd-package-call');el.append(link('vd-inline-call','Call to book'));a.after(el);
+        const el=group('vd-package-call');el.append(link('vd-inline-call','Call to book'));if(config.enable_callback&&!document.querySelector('.vd-package-call .vd-callback-link'))el.append(button('Request a callback'));a.after(el);
       });
     }
   }
@@ -287,15 +287,35 @@
     try{const response=await post('vd_inquiries',body);if(response.status===409){status.textContent='We already have a callback request for this number today.';return;}if(!response.ok)throw Error('Request not saved');form.reset();status.textContent='Your request was received. We look forward to speaking with you!';}
     catch{status.textContent='Unable to submit right now. Please call '+config.phone+'.';}finally{pending=false;submit.disabled=false;}
   });
+  function syncExistingContacts(){
+    document.querySelectorAll('a[href^="tel:"]').forEach(a=>{
+      if(a.classList.contains('vd-contact-link'))return;
+      const digits=a.getAttribute('href').replace(/\D/g,'');
+      if(!['8633450578','18633450578'].includes(digits))return;
+      a.href=tel(config.phone);
+      const walker=document.createTreeWalker(a,NodeFilter.SHOW_TEXT);
+      while(walker.nextNode())walker.currentNode.nodeValue=walker.currentNode.nodeValue.replace(/(?:\+?1[ -]?)?(?:\(863\)|863)[ -]*345[ -]*0578/g,config.phone);
+      if(!a.dataset.vdTracked){a.dataset.vdTracked='1';a.addEventListener('click',()=>track('phone_click'));}
+    });
+    document.querySelectorAll('a[href^="mailto:reservations@vacationdestinationsfl.com" i]').forEach(a=>{
+      a.href='mailto:'+config.email;
+      if(/reservations@vacationdestinationsfl.com/i.test(a.textContent)){
+        const walker=document.createTreeWalker(a,NodeFilter.SHOW_TEXT);
+        while(walker.nextNode())walker.currentNode.nodeValue=walker.currentNode.nodeValue.replace(/reservations@vacationdestinationsfl.com/ig,config.email);
+      }
+    });
+  }
   function render(){
     document.querySelectorAll('.vd-contact-generated').forEach(n=>n.remove());
+    syncExistingContacts();
     const header=document.querySelector('.reference-header');
     if(header&&config.show_header){const el=group('vd-header-contact');el.append(link('vd-header-call',config.phone));header.classList.add('vd-has-contact');header.append(el);}else header?.classList.remove('vd-has-contact');
     if(config.show_floating){const el=group('vd-floating-contact');el.append(link('vd-floating-call',config.button_text,true));document.body.append(el);}
     addPackageButtons();
-    document.querySelectorAll('a[href^="mailto:reservations@vacationdestinationsfl.com"]').forEach(a=>{a.href='mailto:'+config.email;});
     const hero=document.querySelector('.vd-hero-copy');
     if(hero&&config.show_packages){const el=group('vd-hero-contact');el.append(link('vd-inline-call',config.button_text));if(config.enable_callback)el.append(button('Request a callback'));hero.append(el);}
+    const support=document.querySelector('.checkout-page .support,.vd-cart-page .support');
+    if(support&&config.show_packages){const el=group('vd-checkout-contact');el.append(link('vd-inline-call','Call for booking help'));support.append(el);}
     const home=document.querySelector('.guest-reviews');
     if(home&&config.show_packages){const el=group('vd-reviews-contact');el.append(link('vd-inline-call',config.button_text));if(config.enable_callback)el.append(button('Request a callback'));home.append(el);}
     const footer=document.querySelector('.reference-footer .footer-layout > div:last-child,.reference-footer > div:last-child,footer');

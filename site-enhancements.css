@@ -135,3 +135,4 @@ body #cookie-policy{scroll-margin-top:calc(var(--vd-header-height,91px) + 12px)}
 .vd-hero-contact{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}.vd-hero-contact .vd-inline-call{box-shadow:0 4px 14px #003b4035}
 @media(min-width:601px){body:has(#vd-consent:not([hidden])) .vd-floating-contact{top:36dvh}}
 @media(max-width:600px){body:has(#vd-consent:not([hidden])) .vd-floating-contact{visibility:hidden}}
+.vd-checkout-contact{margin-top:8px}.vd-checkout-contact .vd-inline-call{background:transparent}
