@@ -130,12 +130,14 @@ body #cookie-policy{scroll-margin-top:calc(var(--vd-header-height,91px) + 12px)}
 @media(max-width:600px){body:has(#vd-consent:not([hidden])) .vd-floating-contact{visibility:hidden}}
 .vd-checkout-contact{margin-top:8px}.vd-checkout-contact .vd-inline-call{background:transparent}
 
-/* One vertically aligned rail: three labeled, right-flush tabs at every viewport height. */
+/* One vertically aligned rail: social bubbles above the three labeled, right-flush tabs. */
 :root{
   --vd-side-tab-width:min(148px,calc(100vw - 4px));
   --vd-side-tab-height:58px;
   --vd-side-tab-gap:8px;
-  --vd-side-stack-height:calc(var(--vd-side-tab-height) + var(--vd-side-tab-height) + var(--vd-side-tab-height) + var(--vd-side-tab-gap) + var(--vd-side-tab-gap));
+  --vd-social-bubble-size:44px;
+  --vd-side-contact-height:calc(var(--vd-social-bubble-size) + var(--vd-side-tab-height) + var(--vd-side-tab-height) + var(--vd-side-tab-gap) + var(--vd-side-tab-gap));
+  --vd-side-stack-height:calc(var(--vd-side-contact-height) + var(--vd-side-tab-height) + var(--vd-side-tab-gap));
   --vd-side-stack-top:max(4px,calc((100dvh - var(--vd-side-stack-height) - var(--vd-consent-offset,0px)) / 2));
 }
 body .vd-floating-contact{
@@ -143,7 +145,17 @@ body .vd-floating-contact{
   width:var(--vd-side-tab-width);max-width:var(--vd-side-tab-width);
   display:flex;flex-direction:column;align-items:stretch;gap:var(--vd-side-tab-gap);
 }
-body:not(:has(.vd-returning-guest)) .vd-floating-contact{top:max(4px,calc(50dvh - var(--vd-side-tab-height) - var(--vd-side-tab-gap) / 2))}
+body:not(:has(.vd-returning-guest)) .vd-floating-contact{top:max(4px,calc((100dvh - var(--vd-side-contact-height) - var(--vd-consent-offset,0px)) / 2))}
+body .vd-floating-socials{box-sizing:border-box;display:flex;justify-content:flex-end;align-items:center;gap:6px;padding-right:6px;height:var(--vd-social-bubble-size)}
+body .vd-social-bubble{
+  box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:var(--vd-social-bubble-size);height:var(--vd-social-bubble-size);border-radius:50%;
+  border:2px solid #fff;color:#fff!important;text-decoration:none!important;box-shadow:-3px 5px 18px #07384440;
+}
+body .vd-social-instagram{background:linear-gradient(145deg,#6745c5 0%,#b52978 55%,#c65a32 100%)}
+body .vd-social-instagram:hover{background:linear-gradient(145deg,#5433ad 0%,#9c1c66 55%,#a94323 100%)}
+body .vd-social-bubble:focus-visible{outline:3px solid #ffc83d;outline-offset:2px}
+body .vd-social-bubble svg{display:block;flex:none}
 body .vd-contact-link.vd-floating-call,body .vd-contact-link.vd-floating-book{
   box-sizing:border-box;display:flex!important;align-items:center;justify-content:flex-start;
   width:100%!important;min-width:0!important;max-width:100%;height:var(--vd-side-tab-height);min-height:var(--vd-side-tab-height);
@@ -155,7 +167,7 @@ body .vd-contact-link.vd-floating-call:hover,body .vd-contact-link.vd-floating-b
 body .vd-floating-contact .vd-contact-link span{display:block!important;min-width:0;white-space:normal;overflow-wrap:normal}
 body .vd-floating-contact .vd-floating-call small{display:block;font-size:11px;line-height:1.1;margin-top:3px;white-space:nowrap}
 body .vd-returning-guest{--vd-guest-tab-width:var(--vd-side-tab-width);--vd-guest-tab-height:var(--vd-side-tab-height)}
-body:has(.vd-floating-contact) .vd-returning-guest:not(.is-open){top:calc(var(--vd-side-stack-top) + var(--vd-side-tab-height) + var(--vd-side-tab-height) + var(--vd-side-tab-gap) + var(--vd-side-tab-gap))}
+body:has(.vd-floating-contact) .vd-returning-guest:not(.is-open){top:calc(var(--vd-side-stack-top) + var(--vd-side-contact-height) + var(--vd-side-tab-gap))}
 body .vd-returning-guest:not(.is-open){border-radius:21px 0 0 21px}
 body .vd-returning-guest .vd-guest-tab{
   justify-content:flex-start;padding:7px 10px 7px 12px;gap:9px;
@@ -164,9 +176,9 @@ body .vd-returning-guest .vd-guest-tab{
 body .vd-returning-guest .vd-guest-tab span{display:block!important;color:#fff!important;font:inherit;text-align:left;white-space:normal}
 body .vd-returning-guest .vd-guest-tab svg{width:21px;height:21px;color:#fff!important;flex:none}
 body .vd-returning-guest .vd-guest-heading svg,body .vd-returning-guest .vd-guest-heading h2{color:#fff!important}
-/* Let the offer expand without colliding with either contact tab. */
+/* Let the offer expand without colliding with the social and contact actions. */
 body:has(.vd-returning-guest.is-open) .vd-floating-contact{visibility:hidden}
-@media(min-width:601px) and (min-height:850px){
+@media(min-width:601px) and (min-height:920px){
  body:has(.vd-returning-guest.is-open) .vd-floating-contact{visibility:visible;top:auto;bottom:calc(50dvh + 164px)}
 }
 @media(max-width:600px),(max-height:540px){

@@ -260,6 +260,14 @@
     if(number){const small=document.createElement('small');small.textContent=config.phone;content.append(small)}
     a.addEventListener('click',()=>track('phone_click'));return a;
   }
+  function socialLinks(){
+    const row=document.createElement('div');row.className='vd-floating-socials';row.setAttribute('role','group');row.setAttribute('aria-label','Social media');
+    const a=document.createElement('a');a.className='vd-social-bubble vd-social-instagram';
+    a.href='https://www.instagram.com/vacation_destinationsfl/';a.target='_blank';a.rel='noopener noreferrer';
+    a.setAttribute('aria-label','Vacation Destinations on Instagram (opens in a new tab)');a.title='Instagram';
+    a.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
+    row.append(a);return row;
+  }
   function appointmentLink(){
     const a=document.createElement('a');a.className='vd-contact-link vd-floating-book';a.href=new URL('schedule.html',root).href;
     a.setAttribute('aria-label','Schedule an appointment with Jennifer');a.title='Schedule an appointment';
@@ -315,7 +323,7 @@
   function render(){
     document.querySelectorAll('.vd-contact-generated').forEach(n=>n.remove());
     syncExistingContacts();
-    if(config.show_floating){const el=group('vd-floating-contact');el.append(link('vd-floating-call',config.button_text,true),appointmentLink());document.body.append(el);}
+    if(config.show_floating){const el=group('vd-floating-contact');el.append(socialLinks(),link('vd-floating-call',config.button_text,true),appointmentLink());document.body.append(el);}
     addPackageButtons();
     const support=document.querySelector('.checkout-page .support,.vd-cart-page .support');
     if(support){
