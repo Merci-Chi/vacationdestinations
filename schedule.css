@@ -16,3 +16,8 @@ label,legend{display:block;font-weight:650;font-size:14px;margin:0 0 5px}input:n
 .schedule-embedded .calendar-legend{margin-top:8px}
 .schedule-embedded .availability-footer{margin-top:11px;padding-top:10px}
 @media(max-width:550px){.schedule-embedded .calendar-panel{padding:8px}.schedule-embedded .calendar-grid button,.schedule-embedded .calendar-blank{height:37px;min-height:37px}}
+
+/* Time zone selector shared across date and time steps. */
+.booking-timezone{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:12px 14px;margin:12px 0;background:#fff;border:1px solid #dce6df;border-radius:11px}
+.booking-timezone label{margin:0;color:#073844}.booking-timezone select{margin:0;min-height:44px}.booking-timezone p{color:#526a68;font-size:12px;margin:0}.chosen-date span{max-width:100%;overflow-wrap:anywhere}
+.schedule-embedded .booking-timezone{margin:8px 0;padding:9px 11px}

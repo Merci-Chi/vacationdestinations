@@ -3,12 +3,16 @@
  const $=selector=>document.querySelector(selector), form=$('#call-form'), slot=form.elements.slot, submit=$('#book-call'), result=$('#booking-result'), availability=$('#availability'), reload=$('#reload-slots'), grid=$('#calendar-grid'), times=$('#call-times'), prev=$('#calendar-prev'), next=$('#calendar-next'), monthTitle=$('#calendar-month'), dayTitle=$('#selected-day-title'), daySubtitle=$('#selected-day-subtitle'), selection=$('#selected-time-summary'), phone=$('#guest-phone'), email=$('#guest-email'), phoneFormat=$('#phone-format');
  const params=new URLSearchParams(location.search), packageRequested=params.has('package'), packageId=params.get('package'), embedded=params.get('embed')==='1'&&window.parent!==window;
  const packagePanel=$('#selected-package'), packageName=$('#selected-package-name'), packageDetail=$('#selected-package-detail'), retryPackage=$('#retry-package'), cfg=window.VD_POLICY_CONFIG;
- const zone='America/New_York', dayFormatter=new Intl.DateTimeFormat('en-US',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'});
- const localDay=v=>{const p=Object.fromEntries(dayFormatter.formatToParts(new Date(v)).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;};
+ const Z=window.VDScheduleZones, zoneSelect=$('#booking-timezone'), zoneControl=$('#booking-timezone-control'), zoneCaption=$('#selected-day-zone');
+ const detected=Z.detectedZone();let zone=detected;
+ try{const saved=sessionStorage.getItem('vd-booking-timezone');if(Z.validZone(saved))zone=saved;}catch{}
+ for(const item of Z.optionsFor(detected,zone)){const option=document.createElement('option');option.value=item.value;option.textContent=item.label;zoneSelect.append(option);}
+ zoneSelect.value=zone;
+ const localDay=v=>Z.localDay(v,zone);
  const dateOnly=value=>new Date(value+'T12:00:00Z');
  const dayFmt=value=>new Intl.DateTimeFormat('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'}).format(dateOnly(value));
- const fmt=value=>new Intl.DateTimeFormat('en-US',{timeZone:zone,dateStyle:'full',timeStyle:'short'}).format(new Date(value))+' ET';
- const timeFmt=value=>new Intl.DateTimeFormat('en-US',{timeZone:zone,hour:'numeric',minute:'2-digit'}).format(new Date(value));
+ const fmt=value=>Z.full(value,zone);
+ const timeFmt=value=>Z.time(value,zone);
  const monthOf=d=>d.slice(0,7)+'-01', shiftMonth=(v,n)=>{const d=dateOnly(v);d.setUTCMonth(d.getUTCMonth()+n,1);return d.toISOString().slice(0,10);}, horizon=()=>localDay(Date.now()+90*86400000);
  let month=monthOf(localDay(Date.now())), rows=[], byDay=new Map(), day='', loading=false, booking=false, confirmed=false, step=1, failed=false, packageReady=!packageRequested;
  const preferred=()=>form.elements.preference.value;
@@ -27,13 +31,14 @@
   const locked=booking||confirmed;
   submit.disabled=locked||loading||!slot.value||!packageReady;
   reload.disabled=locked||loading;
+  zoneSelect.disabled=locked||loading;
   prev.disabled=locked||loading||month<=monthOf(localDay(Date.now()));
   next.disabled=locked||loading||month>=monthOf(horizon());
   form.querySelectorAll('[data-booking-back]').forEach(b=>b.disabled=locked);
   retryPackage.disabled=locked;
  }
  function showStep(value,focus=true){
-  step=value;
+  step=value;zoneControl.hidden=step===3;
   document.querySelectorAll('[data-booking-step]').forEach(e=>e.hidden=Number(e.dataset.bookingStep)!==step);
   document.querySelectorAll('[data-step-indicator]').forEach(e=>{const n=Number(e.dataset.stepIndicator);e.classList.toggle('complete',n<step);if(n===step)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current');});
   if(focus){const heading=form.querySelector('[data-booking-step="'+step+'"] h2');heading?.focus({preventScroll:true});window.scrollTo({top:0,behavior:'auto'});}
@@ -52,24 +57,25 @@
   }
   dayTitle.textContent=day?dayFmt(day):'Select a day';
   const slots=byDay.get(day)||[];
+  zoneCaption.textContent=slots.length?Z.label(zone)+' · '+Z.shortName(slots[0].starts_at,zone):Z.label(zone);
   daySubtitle.textContent=loading?'Loading availability…':failed?'Please go back and refresh availability.':slots.length?'Choose one of '+slots.length+' available '+(slots.length===1?'time':'times')+'.':'No times remain on this date. Choose another day.';
   times.replaceChildren();
-  for(const r of slots){const b=document.createElement('button'),span=document.createElement('span'),sub=document.createElement('small');b.type='button';b.className='time-slot';b.disabled=loading||booking;b.setAttribute('aria-pressed',String(slot.value===r.id));span.textContent=timeFmt(r.starts_at);sub.textContent=duration(r)+' min';b.append(span,sub);b.onclick=()=>{if(loading||booking)return;slot.value=r.id;notice();draw();showStep(3);};times.append(b);}
+  for(const r of slots){const b=document.createElement('button'),span=document.createElement('span'),sub=document.createElement('small');b.type='button';b.className='time-slot';b.disabled=loading||booking;b.setAttribute('aria-pressed',String(slot.value===r.id));span.textContent=timeFmt(r.starts_at);sub.textContent=Z.shortName(r.starts_at,zone)+' · '+duration(r)+' min';b.append(span,sub);b.onclick=()=>{if(loading||booking)return;slot.value=r.id;notice();draw();showStep(3);};times.append(b);}
   const selected=rows.find(r=>r.id===slot.value);
-  selection.textContent=selected?dayFmt(localDay(selected.starts_at))+' · '+timeFmt(selected.starts_at)+' ET · '+duration(selected)+' min':'Choose a time before confirming.';
+  selection.textContent=selected?fmt(selected.starts_at)+' · '+duration(selected)+' min':'Choose a time before confirming.';
   sync();
  }
  async function load({quiet=false}={}){
   if(loading||booking||confirmed)return;loading=true;failed=false;const target=month;if(!quiet)availability.textContent='Loading availability…';sync();
   try{
-   const after=new Date(dateOnly(shiftMonth(target,1)).getTime()+86400000).toISOString(),from=target+'T00:00:00Z';
+   const {from,after}=Z.utcMonthWindow(target);
    let found=[],offset=0;
    while(true){
     const query=new URLSearchParams({select:'id,starts_at,ends_at',and:'(starts_at.gte.'+from+',starts_at.lt.'+after+')',order:'starts_at.asc,id.asc',limit:'500',offset:String(offset)});
     const response=await fetch(cfg.projectUrl+'/rest/v1/vd_call_slots?'+query,{headers:{apikey:cfg.publishableKey},cache:'no-store',credentials:'omit'});
     if(!response.ok)throw Error();const batch=await response.json();if(!Array.isArray(batch))throw Error();found.push(...batch);if(batch.length<500)break;offset+=500;if(offset>3500)throw Error('Unexpected slot count');
    }
-   rows=found.filter(r=>monthOf(localDay(r.starts_at))===target);byDay=new Map();
+   rows=Z.rowsForMonth(found,target,zone);byDay=new Map();
    for(const r of rows){const key=localDay(r.starts_at);if(!byDay.has(key))byDay.set(key,[]);byDay.get(key).push(r);}
    if(day&&!byDay.has(day)){day='';slot.value='';if(step!==1){notice('That date is no longer available. Please choose another date.');showStep(1);}}
    if(slot.value&&!rows.some(r=>r.id===slot.value&&localDay(r.starts_at)===day)){slot.value='';if(step===3){notice('That appointment time is no longer available. Choose another time.');showStep(day?2:1);}}
@@ -79,6 +85,17 @@
  }
  function move(by){if(loading||booking)return;const m=shiftMonth(month,by);if(m<monthOf(localDay(Date.now()))||m>monthOf(horizon()))return;month=m;rows=[];byDay=new Map();day='';slot.value='';draw();load();}
  prev.onclick=()=>move(-1);next.onclick=()=>move(1);reload.onclick=()=>load();
+ zoneSelect.addEventListener('change',()=>{
+  if(loading||booking||confirmed||!Z.validZone(zoneSelect.value)){zoneSelect.value=zone;return;}
+  const chosen=rows.find(r=>r.id===slot.value);
+  zone=zoneSelect.value;
+  try{sessionStorage.setItem('vd-booking-timezone',zone)}catch{}
+  if(chosen)day=localDay(chosen.starts_at);
+  const min=monthOf(localDay(Date.now())),max=monthOf(horizon());
+  if(day)month=monthOf(day);
+  if(month<min||month>max){month=min;day='';slot.value='';showStep(1);}
+  rows=[];byDay=new Map();notice();draw();load();
+ });
  form.querySelectorAll('[data-booking-back]').forEach(b=>b.onclick=()=>{notice();showStep(Number(b.dataset.bookingBack));draw();});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load({quiet:true});});
  setInterval(()=>{if(document.visibilityState==='visible'&&!confirmed)load({quiet:true});},45000);
@@ -132,7 +149,7 @@
  form.addEventListener('submit',async e=>{
   e.preventDefault();if(step!==3||booking||confirmed||loading||!slot.value||!packageReady)return;
   const phoneDigits=normalizePhone();if(!form.reportValidity())return;
-  const preference=preferred(),payload={slot:slot.value,name:form.elements.name.value.trim(),email:email.value.trim(),phone:preference==='email'?'':phoneFormat.value==='us'?'+1'+phoneDigits:'+'+phoneDigits,interest:form.elements.interest.value,website:form.elements.website.value,preference};
+  const preference=preferred(),payload={slot:slot.value,name:form.elements.name.value.trim(),email:email.value.trim(),phone:preference==='email'?'':phoneFormat.value==='us'?'+1'+phoneDigits:'+'+phoneDigits,interest:form.elements.interest.value,website:form.elements.website.value,preference,timezone:zone};
   if(packageRequested)payload.package_id=packageId;
   booking=true;sync();notice('Confirming your appointment…');notifyParent('vd-booking-busy',{busy:true});
   try{
