@@ -267,8 +267,9 @@
     if(!config.show_packages)return;
     if(document.body.classList.contains('detail-page')){
       document.querySelectorAll('.detail-cta,a[href*="cart.html?add="],a[href*="checkout.html?package="]').forEach(a=>{
-        if(a.closest('header,footer')||a.nextElementSibling?.classList.contains('vd-package-call'))return;
-        const el=group('vd-package-call');el.append(link('vd-inline-call','Call to book'));if(config.enable_callback&&!document.querySelector('.vd-package-call .vd-callback-link'))el.append(button('Request a callback'));a.after(el);
+        const anchor=a.closest('.vd-package-action-pair')||a;
+        if(a.closest('header,footer')||anchor.nextElementSibling?.classList.contains('vd-package-call'))return;
+        const el=group('vd-package-call');el.append(link('vd-inline-call','Call to book'));if(config.enable_callback&&!document.querySelector('.vd-package-call .vd-callback-link'))el.append(button('Request a callback'));anchor.after(el);
       });
     }
   }
