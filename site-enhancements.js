@@ -35,13 +35,13 @@
   popup.setAttribute('aria-label', 'Cookie preferences');
   popup.innerHTML = `<button class="vd-consent-close" type="button" aria-label="Close cookie notice" data-vd-close>×</button>
     <div class="vd-consent-top"><svg class="vd-consent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-4-4 4 4 0 0 1-4-4 4 4 0 0 1-2-2Z"/><path d="M8 8h.01M6 14h.01M12 16h.01M15 11h.01" stroke-width="3"/></svg><h2 id="vd-consent-title">This website uses cookies</h2></div>
-    <p class="vd-consent-description">We use essential browser storage to remember your vacation selections and cookie preferences. Optional cookies are not currently used on this site. You can manage your choice at any time.</p>
+    <p class="vd-consent-description">We use essential browser storage to remember your vacation selections and cookie preferences. If you allow optional measurement, we count page views and phone-button clicks without storing your name or phone number. You can manage your choice at any time.</p>
     <a class="vd-consent-policy" href="${policy}">Read our Cookie Policy</a>
     <div class="vd-consent-actions"><button class="vd-consent-action" type="button" data-vd-decline>Decline Optional</button><button class="vd-consent-action vd-consent-action--accept" type="button" data-vd-accept>Accept Optional</button></div>
     <button class="vd-consent-settings-toggle" type="button" aria-expanded="false" aria-controls="vd-consent-settings">Cookie Settings</button>
     <div class="vd-consent-settings" id="vd-consent-settings" hidden><h3>Cookie Settings</h3><p>Manage your preferences for this website.</p>
       <div class="vd-consent-preference"><span>Essential storage<small>Remembers your cart and privacy choices.</small></span><span class="vd-consent-always">Always on</span></div>
-      <label class="vd-consent-preference"><span>Optional cookies<small>Reserved for optional features; none are currently enabled.</small></span><input type="checkbox" id="vd-consent-optional"></label>
+      <label class="vd-consent-preference"><span>Optional measurement<small>Helps us understand page views and phone-button clicks.</small></span><input type="checkbox" id="vd-consent-optional"></label>
       <button type="button" class="vd-consent-save" data-vd-save>Save Preferences</button>
     </div>`;
   document.body.append(popup);
@@ -235,3 +235,78 @@
 
 /* Load-driven image reveals, including lazy and dynamically inserted photos. */
 (()=>{const root=document.documentElement;const base=new URL('.',document.currentScript.src);root.classList.add('vd-paper-loading');const paper=new Image();paper.onload=async()=>{try{await paper.decode()}catch{}requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.add('vd-paper-ready')))};paper.src=new URL('images/crumpled-paper.webp',base).href;const reduced=matchMedia('(prefers-reduced-motion: reduce)');const seen=new WeakMap();function watch(img){if(!(img instanceof HTMLImageElement))return;const key=[img.getAttribute('src'),img.getAttribute('srcset')].join('|');if(seen.get(img)===key)return;seen.set(img,key);if(!img.complete)img.dataset.vdAwaiting='1';}function scan(n){if(n.nodeType!==1)return;watch(n);n.querySelectorAll('img').forEach(watch)}document.addEventListener('load',e=>{const img=e.target;if(!(img instanceof HTMLImageElement)||!img.dataset.vdAwaiting)return;delete img.dataset.vdAwaiting;if(!reduced.matches)img.animate([{opacity:0},{}],{duration:450,easing:'ease-out'});},true);document.addEventListener('error',e=>{if(e.target instanceof HTMLImageElement)delete e.target.dataset.vdAwaiting},true);document.querySelectorAll('img').forEach(watch);new MutationObserver(rs=>{for(const r of rs){if(r.type==='attributes')watch(r.target);else r.addedNodes.forEach(scan)}}).observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['src','srcset']});})();
+
+/* Shared public contact actions. The website's default contact remains available if the API is offline. */
+(() => {
+  'use strict';
+  const root = new URL('.', document.currentScript.src);
+  const api = 'https://wfxuxrvygyzonkflpwoq.supabase.co/rest/v1/';
+  const key = 'sb_publishable_e2h4t8AvCobzftt36UrDbw_NJGq8qlJ';
+  const defaults = {phone:'863-345-0578',button_text:'Call Jennifer',email:'reservations@vacationdestinationsfl.com',business_hours:'',show_header:true,show_floating:true,show_packages:true,show_footer:true,enable_callback:false,enable_analytics:false};
+  let config = {...defaults}, loaded = false, viewed = false, pending = false;
+  const phoneIcon = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2 4.2 2 2 0 0 1 4 2h3a2 2 0 0 1 2 1.7l.6 2.8a2 2 0 0 1-.5 2.1L7.8 9.9a16 16 0 0 0 6.3 6.3l1.3-1.3a2 2 0 0 1 2.1-.5l2.8.6A2 2 0 0 1 22 16.9Z"/></svg>';
+  const validPhone = value => /^[+]?[0-9 ().-]{7,25}$/.test(value||'') && (value.match(/\d/g)||[]).length>=10 && (value.match(/\d/g)||[]).length<=15;
+  const tel = phone => 'tel:'+(phone.startsWith('+')?'+':phone.replace(/\D/g,'').length===10?'+1':'')+phone.replace(/\D/g,'');
+  const headers={apikey:key,Accept:'application/json'};
+  const post = (table,body,keepalive=false) => fetch(api+table,{method:'POST',headers:{...headers,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body),credentials:'omit',keepalive});
+  const consent = () => {try{const v=JSON.parse(localStorage.getItem('vd_cookie_consent_v1')||'null');const age=Date.now()-Date.parse(v?.updatedAt||'');return v?.optional===true && age>=0 && age<180*864e5}catch{return false}};
+  const page = location.pathname.slice(0,120).replace(/[^a-zA-Z0-9/_.-]/g,'') || '/';
+  const track = type => {if(loaded&&config.enable_analytics&&consent())post('vd_website_events',{event:type,page},true).catch(()=>{});};
+  function view(){if(!viewed&&loaded&&config.enable_analytics&&consent()){viewed=true;track('page_view')}}
+  document.addEventListener('vacationdestinations:consent-change',view);
+  function link(className,label,number=false){
+    const a=document.createElement('a');a.className='vd-contact-link '+className;a.href=tel(config.phone);a.setAttribute('aria-label',label+' '+config.phone);
+    a.innerHTML=phoneIcon;const content=document.createElement('span');content.textContent=label;a.append(content);
+    if(number){const small=document.createElement('small');small.textContent=config.phone;content.append(small)}
+    a.addEventListener('click',()=>track('phone_click'));return a;
+  }
+  function button(label){const b=document.createElement('button');b.type='button';b.className='vd-callback-link';b.textContent=label;b.addEventListener('click',openCallback);return b;}
+  function group(className){const el=document.createElement('div');el.className='vd-contact-generated '+className;return el;}
+  function packageName(){return document.body.classList.contains('detail-page')?(document.querySelector('main h1, .detail-title, h1')?.textContent||'').trim().slice(0,160):'';}
+  function addPackageButtons(){
+    if(!config.show_packages)return;
+    if(document.body.classList.contains('detail-page')){
+      document.querySelectorAll('.detail-cta,a[href*="cart.html?add="],a[href*="checkout.html?package="]').forEach(a=>{
+        if(a.closest('header,footer')||a.nextElementSibling?.classList.contains('vd-package-call'))return;
+        const el=group('vd-package-call');el.append(link('vd-inline-call','Call to book'));a.after(el);
+      });
+    }
+  }
+  const contactDialog=document.createElement('dialog');contactDialog.className='vd-contact-dialog';contactDialog.setAttribute('aria-labelledby','vd-contact-title');
+  contactDialog.innerHTML='<form class="vd-contact-form"><div class="vd-contact-dialog-head"><h2 id="vd-contact-title">Request a callback</h2><button type="button" class="vd-contact-close" aria-label="Close">×</button></div><p>Leave your contact details and our team will get back to you.</p><label>Name<input name="name" autocomplete="name" required maxlength="120"></label><label>Phone<input name="phone" type="tel" autocomplete="tel" required maxlength="25"></label><label>Email (optional)<input name="email" type="email" autocomplete="email" maxlength="254"></label><label>Interested destination or package (optional)<input name="package_interest" maxlength="160"></label><label>Message (optional)<textarea name="guest_message" rows="3" maxlength="600"></textarea></label><label class="vd-contact-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><p class="vd-contact-privacy">By submitting, you agree to be contacted about this request. <a class="vd-privacy-link">Privacy policy</a></p><p class="vd-contact-status" role="status" aria-live="polite"></p><button class="vd-contact-submit" type="submit">Request callback</button></form>';
+  contactDialog.querySelector('.vd-privacy-link').href=new URL('policies.html#privacy-policy',root).href;
+  document.body.append(contactDialog);
+  const form=contactDialog.querySelector('form'), status=form.querySelector('.vd-contact-status'), submit=form.querySelector('.vd-contact-submit');
+  contactDialog.querySelector('.vd-contact-close').addEventListener('click',()=>contactDialog.close());
+  function openCallback(){if(!config.enable_callback)return;form.reset();form.elements.package_interest.value=packageName();status.textContent='';submit.disabled=false;contactDialog.showModal();}
+  form.addEventListener('submit',async e=>{
+    e.preventDefault(); if(pending)return; const values=Object.fromEntries(new FormData(form));if(values.website)return;
+    if(!validPhone(values.phone)){status.textContent='Enter a valid phone number, including area code.';return;}
+    pending=true;submit.disabled=true;status.textContent='Submitting…';
+    const body={name:values.name.trim(),phone:values.phone.trim(),email:values.email.trim(),package_interest:values.package_interest.trim(),guest_message:values.guest_message.trim()};
+    try{const response=await post('vd_inquiries',body);if(response.status===409){status.textContent='We already have a callback request for this number today.';return;}if(!response.ok)throw Error('Request not saved');form.reset();status.textContent='Your request was received. We look forward to speaking with you!';}
+    catch{status.textContent='Unable to submit right now. Please call '+config.phone+'.';}finally{pending=false;submit.disabled=false;}
+  });
+  function render(){
+    document.querySelectorAll('.vd-contact-generated').forEach(n=>n.remove());
+    const header=document.querySelector('.reference-header');
+    if(header&&config.show_header){const el=group('vd-header-contact');el.append(link('vd-header-call',config.phone));header.classList.add('vd-has-contact');header.append(el);}else header?.classList.remove('vd-has-contact');
+    if(config.show_floating){const el=group('vd-floating-contact');el.append(link('vd-floating-call',config.button_text,true));document.body.append(el);}
+    addPackageButtons();
+    document.querySelectorAll('a[href^="mailto:reservations@vacationdestinationsfl.com"]').forEach(a=>{a.href='mailto:'+config.email;});
+    const hero=document.querySelector('.vd-hero-copy');
+    if(hero&&config.show_packages){const el=group('vd-hero-contact');el.append(link('vd-inline-call',config.button_text));if(config.enable_callback)el.append(button('Request a callback'));hero.append(el);}
+    const home=document.querySelector('.guest-reviews');
+    if(home&&config.show_packages){const el=group('vd-reviews-contact');el.append(link('vd-inline-call',config.button_text));if(config.enable_callback)el.append(button('Request a callback'));home.append(el);}
+    const footer=document.querySelector('.reference-footer .footer-layout > div:last-child,.reference-footer > div:last-child,footer');
+    if(footer&&config.show_footer){const el=group('vd-footer-contact');el.append(link('vd-footer-call',config.phone));if(config.business_hours){const h=document.createElement('span');h.textContent=config.business_hours;el.append(h)}if(config.enable_callback)el.append(button('Request a callback'));footer.append(el);}
+    if(config.enable_callback&&(!footer||!config.show_footer)&&!hero){const el=group('vd-reviews-contact');el.append(button('Request a callback'));document.body.append(el);}
+  }
+  render();
+  if(document.body.classList.contains('detail-page'))new MutationObserver(records=>{
+    if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&!n.classList.contains('vd-contact-generated')&&(n.matches?.('.detail-cta')||n.querySelector?.('.detail-cta')))))addPackageButtons();
+  }).observe(document.body,{childList:true,subtree:true});
+  fetch(api+'vd_website_contact?id=eq.1&select=*',{headers,credentials:'omit',cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Contact settings unavailable');return r.json()}).then(rows=>{
+    if(!rows[0]||!validPhone(rows[0].phone))return;config={...defaults,...rows[0]};loaded=true;render();view();
+  }).catch(()=>{});
+})();
