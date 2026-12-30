@@ -311,7 +311,11 @@
     if(config.show_floating){const el=group('vd-floating-contact');el.append(link('vd-floating-call',config.button_text,true));document.body.append(el);}
     addPackageButtons();
     const support=document.querySelector('.checkout-page .support,.vd-cart-page .support');
-    if(support&&config.show_packages){const el=group('vd-checkout-contact');el.append(link('vd-inline-call','Call for booking help'));support.append(el);}
+    if(support){
+      const staticCall=support.querySelector('[data-vd-support-call]');
+      if(staticCall){staticCall.hidden=!config.show_packages;staticCall.href=tel(config.phone);}
+      else if(config.show_packages){const el=group('vd-checkout-contact');el.append(link('vd-inline-call','Call for booking help'));support.append(el);}
+    }
     const home=document.querySelector('.guest-reviews');
     if(home&&config.show_packages){const el=group('vd-reviews-contact');el.append(link('vd-inline-call',config.button_text));if(config.enable_callback)el.append(button('Request a callback'));home.append(el);}
     const footer=document.querySelector('.reference-footer .footer-layout > div:last-child,.reference-footer > div:last-child,footer');
