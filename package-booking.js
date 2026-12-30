@@ -2,13 +2,14 @@
 (() => {
   'use strict';
   const root = new URL('.', document.currentScript.src);
+  const schedulePath = new URL('schedule.html', root).pathname;
   const cartPath = new URL('cart.html', root).pathname;
   const valid = id => typeof id === 'string' && /^[a-z0-9_-]{2,100}$/.test(id);
   const bound = new WeakMap();
-  let dialog, frame, close, trigger;
+  let dialog, frame, close, trigger, busy = false;
   const urlFor = (id, embed=false) => {
     const u = new URL('schedule.html', root);
-    u.searchParams.set('package', id);
+    if (valid(id)) u.searchParams.set('package', id);
     if (embed) u.searchParams.set('embed', '1');
     return u.href;
   };
@@ -26,19 +27,32 @@
     dialog = document.createElement('dialog');
     dialog.className = 'vd-package-booking-dialog';
     dialog.setAttribute('aria-labelledby', 'vd-package-booking-title');
-    dialog.innerHTML = '<div class="vd-package-booking-bar"><strong id="vd-package-booking-title">Book an appointment</strong><button type="button" class="vd-package-booking-close" aria-label="Close booking popup">×</button></div><iframe title="Schedule a call for the selected package" class="vd-package-booking-frame" src="about:blank"></iframe>';
+    dialog.innerHTML = '<div class="vd-package-booking-bar"><strong id="vd-package-booking-title">Book an appointment</strong><button type="button" class="vd-package-booking-close" aria-label="Close booking popup">×</button></div><iframe title="Schedule an appointment" class="vd-package-booking-frame" src="about:blank"></iframe>';
     frame = dialog.querySelector('iframe');
     close = dialog.querySelector('button');
-    close.addEventListener('click', () => dialog.close());
+    close.addEventListener('click', () => { if (!busy) dialog.close(); });
+    dialog.addEventListener('cancel', e => { if (busy) e.preventDefault(); });
     dialog.addEventListener('close', () => {
+      busy = false; close.disabled = false;
       frame.src = 'about:blank';
       document.documentElement.classList.remove('vd-package-booking-open');
       if (trigger?.isConnected) trigger.focus({preventScroll:true});
     });
     window.addEventListener('message', e => {
-      if (e.origin === root.origin && e.source === frame.contentWindow && e.data?.type === 'vd-close-package-booking' && dialog.open) dialog.close();
+      if (e.origin !== root.origin || e.source !== frame.contentWindow || !dialog.open) return;
+      if (e.data?.type === 'vd-booking-busy') { busy = e.data.busy === true; close.disabled = busy; }
+      if (e.data?.type === 'vd-close-package-booking' && !busy) dialog.close();
     });
     document.body.append(dialog);
+  }
+  function openBooking(id, link) {
+    if (!dialog) makeDialog();
+    if (dialog.open) return;
+    trigger = link;
+    frame.src = urlFor(id, true);
+    document.documentElement.classList.add('vd-package-booking-open');
+    dialog.showModal();
+    close.focus();
   }
   function update(node, link) {
     const id = packageId(node);
@@ -47,7 +61,7 @@
     const href = urlFor(id);
     if (link.href !== href) link.href = href;
     const name = window.VacationCart?.get(id)?.title;
-    link.setAttribute('aria-label', name ? 'Book a call about ' + name : 'Book a call about this package');
+    link.setAttribute('aria-label', name ? 'Book an appointment about ' + name : 'Book an appointment about this package');
     return id;
   }
   function attach(node) {
@@ -72,13 +86,7 @@
       // Keep native link behavior for opening a different tab and older browsers.
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !window.HTMLDialogElement?.prototype.showModal) return;
       e.preventDefault();
-      if (!dialog) makeDialog();
-      if (dialog.open) return;
-      trigger = book;
-      frame.src = urlFor(id, true);
-      document.documentElement.classList.add('vd-package-booking-open');
-      dialog.showModal();
-      close.focus();
+      openBooking(id, book);
     });
   }
   function scan() {
@@ -90,6 +98,20 @@
     pending = true;
     requestAnimationFrame(() => { pending = false; scan(); });
   }
+  document.addEventListener('click', e => {
+    const link = e.target.closest?.('a[href]');
+    if (!link || e.defaultPrevented || link.classList.contains('vd-package-book') || link.target === '_blank' || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !window.HTMLDialogElement?.prototype.showModal) return;
+    const u = new URL(link.href);
+    if (u.origin !== root.origin || u.pathname !== schedulePath || u.searchParams.has('embed')) return;
+    let id = u.searchParams.get('package');
+    if (id && !valid(id)) return;
+    if (!id && link.classList.contains('vd-help-book')) {
+      const checkoutId = new URL(location.href).searchParams.get('package');
+      if (valid(checkoutId)) id = checkoutId;
+    }
+    e.preventDefault();
+    openBooking(id, link);
+  });
   scan();
   // Shared offer cards and gallery variants can be loaded after the initial markup.
   new MutationObserver(scheduleScan).observe(document.body, {childList:true,subtree:true,attributes:true,attributeFilter:['href']});
