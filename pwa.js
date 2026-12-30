@@ -13,7 +13,7 @@
   const memory = new Map(), dirtyForms = new Set();
   let registration = null, registrationReady = Promise.resolve(null);
   let checking = false, updating = false, refreshing = false, lastCheck = 0;
-  let pending = null, notice = null;
+  let pending = null;
 
   function read(k) {
     try { return localStorage.getItem(k) ?? memory.get(k) ?? null; }
@@ -54,8 +54,8 @@
 
   function safeToRefresh() {
     if (document.visibilityState === 'hidden' || navigator.onLine === false) return false;
-    // Preserve checkout, cart, payment-return and auth/recovery sessions in flight.
-    if (/(?:^|\/)(?:cart|checkout|payment-return)(?:\.html)?\/?$/i.test(location.pathname)) return false;
+    // Never interrupt a booking, checkout, cart, payment-return or auth/recovery session.
+    if (/(?:^|\/)(?:cart|checkout|payment-return|schedule)(?:\.html)?\/?$/i.test(location.pathname)) return false;
     if (/[?&#](?:access_token|refresh_token|code|type)=/i.test(location.search + location.hash)) return false;
     if (document.querySelector('dialog[open], [aria-modal="true"], form[aria-busy="true"]')) return false;
     for (const form of dirtyForms) {
@@ -64,18 +64,6 @@
     }
     return !document.activeElement?.matches?.('input, textarea, select, [contenteditable="true"]');
   }
-  function removeNotice() { notice?.remove(); notice = null; }
-  function showNotice() {
-    if (notice) return;
-    notice = document.createElement('aside');
-    notice.className = 'vd-pwa-update';
-    notice.setAttribute('role', 'status');
-    notice.setAttribute('aria-live', 'polite');
-    notice.innerHTML = '<div class="vd-pwa-update-main"><img alt="" width="44" height="44"><div><h2>New update available</h2><p>Updating automatically…</p></div></div>';
-    notice.querySelector('img').src = new URL('pwa-icons/icon-192.png', root).href;
-    document.body.append(notice);
-  }
-  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   async function latestRelease() {
     const url = new URL(releaseURL);
     url.searchParams.set('check', String(Date.now()));
@@ -130,9 +118,6 @@
         if (reg.waiting) await activateWaiting(reg.waiting);
       }
       if (!safeToRefresh()) return;
-      showNotice();
-      await sleep(1400);
-      if (!safeToRefresh()) return;
       remember(latest);
       const next = new URL(location.href);
       next.searchParams.set(reloadKey, latest.revision);
@@ -142,7 +127,6 @@
       return;
     } catch { refreshing = false; /* Offline or mid-deploy: automatically retry on next check. */ }
     finally {
-      if (!refreshing) removeNotice();
       updating = false;
     }
   }
