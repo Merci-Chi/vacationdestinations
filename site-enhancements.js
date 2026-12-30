@@ -262,15 +262,11 @@
   }
   function socialLinks(){
     const row=document.createElement('div');row.className='vd-floating-socials';row.setAttribute('role','group');row.setAttribute('aria-label','Social media');
-    const a=document.createElement('a');a.className='vd-social-bubble vd-social-instagram';
-    a.href='https://www.instagram.com/vacation_destinationsfl/';a.target='_blank';a.rel='noopener noreferrer';
-    a.setAttribute('aria-label','Vacation Destinations on Instagram (opens in a new tab)');a.title='Instagram';
-    a.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
     const facebook=document.createElement('a');facebook.className='vd-social-bubble vd-social-facebook';
     facebook.href='https://www.facebook.com/VacationDestinationsFL';facebook.target='_blank';facebook.rel='noopener noreferrer';
     facebook.setAttribute('aria-label','Vacation Destinations on Facebook (opens in a new tab)');facebook.title='Facebook';
     facebook.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M14 21v-8h2.8l.4-3.1H14V8c0-.9.3-1.5 1.6-1.5h1.7V3.7a24 24 0 0 0-2.5-.1c-2.5 0-4.3 1.5-4.3 4.4v1.9H8V13h2.5v8H14Z"/></svg>';
-    row.append(a,facebook);return row;
+    row.append(facebook);return row;
   }
   function appointmentLink(){
     const a=document.createElement('a');a.className='vd-contact-link vd-floating-book';a.href=new URL('schedule.html',root).href;

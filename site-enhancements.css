@@ -157,9 +157,6 @@ body .vd-floating-contact .vd-social-bubble{
   padding:0!important;margin:0;border-radius:50%!important;
   border:2px solid #fff;color:#fff!important;text-decoration:none!important;box-shadow:-3px 4px 12px #07384440;
 }
-body .vd-floating-contact .vd-social-instagram{
-  background:radial-gradient(circle at 28% 105%,#feda75 0%,#fa7e1e 20%,#d62976 46%,#962fbf 75%,#4f5bd5 100%)!important;
-}
 body .vd-floating-contact .vd-social-facebook{background:#1877f2!important}
 body .vd-floating-contact .vd-social-bubble:hover{filter:brightness(.92)}
 body .vd-floating-contact .vd-social-bubble:focus-visible{outline:3px solid #ffc83d;outline-offset:2px}
