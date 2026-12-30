@@ -146,20 +146,26 @@ body .vd-floating-contact{
   display:flex;flex-direction:column;align-items:stretch;gap:var(--vd-side-tab-gap);
 }
 body:not(:has(.vd-returning-guest)) .vd-floating-contact{top:max(4px,calc((100dvh - var(--vd-side-contact-height) - var(--vd-consent-offset,0px)) / 2))}
-body .vd-floating-socials{box-sizing:border-box;display:flex;justify-content:flex-end;align-items:center;gap:6px;padding-right:6px;height:var(--vd-social-bubble-size)}
-body .vd-social-bubble{
-  box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:none;
-  width:var(--vd-social-bubble-size);height:var(--vd-social-bubble-size);border-radius:50%;
-  border:2px solid #fff;color:#fff!important;text-decoration:none!important;box-shadow:-3px 5px 18px #07384440;
+body .vd-floating-contact .vd-floating-socials{
+  box-sizing:border-box;display:flex!important;justify-content:flex-end;align-items:center;
+  gap:6px;padding:0;margin:0;width:100%;height:var(--vd-social-bubble-size);flex:none;
 }
-body .vd-social-instagram{background:linear-gradient(145deg,#6745c5 0%,#b52978 55%,#c65a32 100%)}
-body .vd-social-instagram:hover{background:linear-gradient(145deg,#5433ad 0%,#9c1c66 55%,#a94323 100%)}
-body .vd-social-facebook{background:#1877f2}
-body .vd-social-facebook:hover{background:#125fca}
-body .vd-social-bubble:focus-visible{outline:3px solid #ffc83d;outline-offset:2px}
-body .vd-social-bubble svg{display:block;flex:none}
+body .vd-floating-contact .vd-social-bubble{
+  box-sizing:border-box;display:inline-flex!important;align-items:center;justify-content:center;flex:none;
+  width:var(--vd-social-bubble-size);height:var(--vd-social-bubble-size);
+  min-width:var(--vd-social-bubble-size);min-height:var(--vd-social-bubble-size);
+  padding:0!important;margin:0;border-radius:50%!important;
+  border:2px solid #fff;color:#fff!important;text-decoration:none!important;box-shadow:-3px 4px 12px #07384440;
+}
+body .vd-floating-contact .vd-social-instagram{
+  background:radial-gradient(circle at 28% 105%,#feda75 0%,#fa7e1e 20%,#d62976 46%,#962fbf 75%,#4f5bd5 100%)!important;
+}
+body .vd-floating-contact .vd-social-facebook{background:#1877f2!important}
+body .vd-floating-contact .vd-social-bubble:hover{filter:brightness(.92)}
+body .vd-floating-contact .vd-social-bubble:focus-visible{outline:3px solid #ffc83d;outline-offset:2px}
+body .vd-floating-contact .vd-social-bubble svg{display:block;flex:none;color:#fff!important}
 body .vd-contact-link.vd-floating-call,body .vd-contact-link.vd-floating-book{
-  box-sizing:border-box;display:flex!important;align-items:center;justify-content:flex-start;
+  box-sizing:border-box;display:flex!important;align-items:center;justify-content:flex-start;flex:none;
   width:100%!important;min-width:0!important;max-width:100%;height:var(--vd-side-tab-height);min-height:var(--vd-side-tab-height);
   gap:9px;padding:7px 10px 7px 12px!important;color:#fff!important;background:#006058;
   border:2px solid #ffc83d;border-right:0;border-radius:21px 0 0 21px;
