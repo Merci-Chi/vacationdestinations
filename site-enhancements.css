@@ -154,6 +154,8 @@ body .vd-social-bubble{
 }
 body .vd-social-instagram{background:linear-gradient(145deg,#6745c5 0%,#b52978 55%,#c65a32 100%)}
 body .vd-social-instagram:hover{background:linear-gradient(145deg,#5433ad 0%,#9c1c66 55%,#a94323 100%)}
+body .vd-social-facebook{background:#1877f2}
+body .vd-social-facebook:hover{background:#125fca}
 body .vd-social-bubble:focus-visible{outline:3px solid #ffc83d;outline-offset:2px}
 body .vd-social-bubble svg{display:block;flex:none}
 body .vd-contact-link.vd-floating-call,body .vd-contact-link.vd-floating-book{
